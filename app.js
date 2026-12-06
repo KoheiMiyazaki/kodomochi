@@ -2605,29 +2605,61 @@ function goHome() {
 })();
 
 // --------------------------------------------------------------------------
-// PWA インストール導線 & オフライン表示 & Service Worker 自動更新
+// PWA インストール導線（インストール済み時は自動非表示） & オフライン・SW更新
 // --------------------------------------------------------------------------
+const installModalBody = document.getElementById('install-modal-body');
 let deferredInstallPrompt = null;
-const isStandalone =
-  window.matchMedia('(display-mode: standalone)').matches ||
-  window.navigator.standalone === true;
-const isIOS = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+let appInstalled = false;
 
-if (!isStandalone && isIOS) {
-  pwaInstallBtn.hidden = false;
+const isIOS =
+  /iphone|ipad|ipod/i.test(window.navigator.userAgent) ||
+  (window.navigator.platform === 'MacIntel' && window.navigator.maxTouchPoints > 1);
+
+function isRunningStandalone() {
+  return (
+    window.matchMedia('(display-mode: standalone)').matches ||
+    window.matchMedia('(display-mode: minimal-ui)').matches ||
+    window.matchMedia('(display-mode: fullscreen)').matches ||
+    window.navigator.standalone === true
+  );
+}
+
+function updateInstallButtonVisibility() {
+  const shouldHide = appInstalled || isRunningStandalone();
+  pwaInstallBtn.hidden = shouldHide;
+}
+
+// 起動時に表示モード・インストール済み状態を確認
+updateInstallButtonVisibility();
+
+['standalone', 'minimal-ui', 'fullscreen'].forEach((mode) => {
+  const mql = window.matchMedia(`(display-mode: ${mode})`);
+  if (mql.addEventListener) {
+    mql.addEventListener('change', updateInstallButtonVisibility);
+  }
+});
+
+if ('getInstalledRelatedApps' in navigator) {
+  navigator.getInstalledRelatedApps()
+    .then((apps) => {
+      if (Array.isArray(apps) && apps.length > 0) {
+        appInstalled = true;
+        updateInstallButtonVisibility();
+      }
+    })
+    .catch(() => {});
 }
 
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   deferredInstallPrompt = e;
-  if (!isStandalone) {
-    pwaInstallBtn.hidden = false;
-  }
+  updateInstallButtonVisibility();
 });
 
 window.addEventListener('appinstalled', () => {
+  appInstalled = true;
   deferredInstallPrompt = null;
-  pwaInstallBtn.hidden = true;
+  updateInstallButtonVisibility();
 });
 
 pwaInstallBtn.addEventListener('click', async () => {
@@ -2635,10 +2667,19 @@ pwaInstallBtn.addEventListener('click', async () => {
     await deferredInstallPrompt.prompt();
     const choice = await deferredInstallPrompt.userChoice;
     if (choice.outcome === 'accepted') {
-      pwaInstallBtn.hidden = true;
+      appInstalled = true;
+      updateInstallButtonVisibility();
     }
     deferredInstallPrompt = null;
   } else if (isIOS) {
+    installModalBody.innerHTML =
+      '1. Safariの下（または上）にある <strong>共有ボタン</strong> をタップします。<br />' +
+      '2. 下にスクロールして <strong>「ホーム画面に追加」</strong> をえらびます。';
+    iosInstallModal.hidden = false;
+  } else {
+    installModalBody.innerHTML =
+      '1. ブラウザのアドレスバー右側の <strong>インストールアイコン</strong>、または右上のメニュー（<strong>⋮</strong>）を開きます。<br />' +
+      '2. <strong>「アプリをインストール」</strong> または <strong>「ホーム画面に追加」</strong> をえらびます。';
     iosInstallModal.hidden = false;
   }
 });
@@ -2646,6 +2687,27 @@ pwaInstallBtn.addEventListener('click', async () => {
 iosModalClose.addEventListener('click', () => {
   iosInstallModal.hidden = true;
 });
+
+// iOS Safari用 apple-touch-icon PNGをオンメモリCanvasで生成（リポジトリ容量消費ゼロ）
+(() => {
+  try {
+    const touchLink = document.querySelector('link[rel="apple-touch-icon"]');
+    if (!touchLink) return;
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas');
+      c.width = 180;
+      c.height = 180;
+      const cctx = c.getContext('2d');
+      if (!cctx) return;
+      cctx.drawImage(img, 0, 0, 180, 180);
+      touchLink.setAttribute('href', c.toDataURL('image/png'));
+    };
+    img.src = './icon.svg';
+  } catch {
+    // ignore canvas conversion failure
+  }
+})();
 
 function updateOnlineUI() {
   offlineBanner.hidden = navigator.onLine;

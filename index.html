@@ -62,11 +62,11 @@
               id="pwa-install-btn"
               type="button"
               class="install-btn"
-              hidden
+              aria-label="アプリをインストール"
             >
               <svg
-                width="18"
-                height="18"
+                width="17"
+                height="17"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
@@ -154,7 +154,7 @@
         </button>
       </section>
 
-      <!-- iOS Install Guide Modal -->
+      <!-- App Install Guide Modal -->
       <div
         id="ios-install-modal"
         class="modal-backdrop"
@@ -165,7 +165,7 @@
       >
         <div class="modal-card">
           <h2 id="ios-modal-title" class="modal-title">ホーム画面に追加する</h2>
-          <p class="modal-body">
+          <p id="install-modal-body" class="modal-body">
             1. Safariの下（または上）にある <strong>共有ボタン</strong> をタップします。<br />
             2. 下にスクロールして <strong>「ホーム画面に追加」</strong> をえらびます。
           </p>

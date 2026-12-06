@@ -109,29 +109,29 @@ svg {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 6px 4px;
+  gap: 8px;
+  padding: 6px 2px;
   flex-shrink: 0;
 }
 
 .brand-lockup {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
 }
 
 .brand-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   flex-shrink: 0;
 }
 
 .brand-title {
-  font-size: clamp(1.35rem, 3.6vw, 1.85rem);
+  font-size: clamp(1.15rem, 3.6vw, 1.85rem);
   font-weight: 900;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   color: var(--text-main);
   white-space: nowrap;
 }
@@ -139,49 +139,68 @@ svg {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
 .install-btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   min-height: 44px;
-  padding: 8px 14px;
+  padding: 8px 11px;
   border-radius: 14px;
-  background-color: #FFFFFF;
-  border: 2px solid #E5D9CC;
-  box-shadow: 0 3px 0 #E5D9CC;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--text-main);
+  background-color: #E8F6FF;
+  border: 2px solid #A8D8F8;
+  box-shadow: 0 4px 0 #8EC7EE;
+  font-size: 0.8rem;
+  font-weight: 900;
+  color: #21577A;
   white-space: nowrap;
-  transition: transform 0.12s ease;
+  transition: transform 0.12s ease, background-color 0.15s ease;
 }
 
 .install-btn:active {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 #E5D9CC;
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #8EC7EE;
 }
 
 .mute-btn {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
   min-height: 44px;
-  min-width: 104px;
+  min-width: 92px;
   justify-content: center;
-  padding: 8px 16px;
+  padding: 8px 12px;
   border-radius: 14px;
   background-color: #FFE9D6;
   border: 2px solid #F7C59F;
   box-shadow: 0 4px 0 #F0B68A;
-  font-size: 0.92rem;
+  font-size: 0.84rem;
   font-weight: 700;
   color: #6B3E26;
   white-space: nowrap;
   transition: transform 0.12s ease, background-color 0.15s ease;
+}
+
+@media (min-width: 640px) {
+  .brand-icon {
+    width: 42px;
+    height: 42px;
+  }
+  .header-actions {
+    gap: 10px;
+  }
+  .install-btn {
+    padding: 8px 15px;
+    font-size: 0.88rem;
+  }
+  .mute-btn {
+    min-width: 106px;
+    padding: 8px 16px;
+    font-size: 0.92rem;
+  }
 }
 
 .mute-btn[aria-pressed="true"] {
