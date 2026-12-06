@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFE6D6" />
+      <stop offset="50%" stop-color="#FFF4D9" />
+      <stop offset="100%" stop-color="#DFF5EC" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <!-- Rainbow arc -->
+  <path d="M 96 300 A 160 160 0 0 1 416 300" fill="none" stroke="#FF9AA2" stroke-width="22" stroke-linecap="round" opacity="0.7" />
+  <path d="M 122 300 A 134 134 0 0 1 390 300" fill="none" stroke="#FFD685" stroke-width="22" stroke-linecap="round" opacity="0.8" />
+  <path d="M 148 300 A 108 108 0 0 1 364 300" fill="none" stroke="#8CE0C4" stroke-width="22" stroke-linecap="round" opacity="0.8" />
+  <!-- Cute bear mascot -->
+  <circle cx="176" cy="200" r="46" fill="#E8A87C" />
+  <circle cx="176" cy="200" r="26" fill="#FFD3B6" />
+  <circle cx="336" cy="200" r="46" fill="#E8A87C" />
+  <circle cx="336" cy="200" r="26" fill="#FFD3B6" />
+  <circle cx="256" cy="282" r="112" fill="#F2B88D" />
+  <!-- Muzzle -->
+  <ellipse cx="256" cy="312" rx="52" ry="40" fill="#FFF6EC" />
+  <ellipse cx="256" cy="296" rx="16" ry="12" fill="#5D4037" />
+  <path d="M 238 320 Q 256 336 274 320" fill="none" stroke="#5D4037" stroke-width="7" stroke-linecap="round" />
+  <!-- Eyes & cheeks -->
+  <circle cx="210" cy="264" r="13" fill="#4A352E" />
+  <circle cx="206" cy="259" r="4" fill="#FFFFFF" />
+  <circle cx="302" cy="264" r="13" fill="#4A352E" />
+  <circle cx="298" cy="259" r="4" fill="#FFFFFF" />
+  <ellipse cx="182" cy="294" rx="18" ry="11" fill="#FF9AA2" opacity="0.6" />
+  <ellipse cx="330" cy="294" rx="18" ry="11" fill="#FF9AA2" opacity="0.6" />
+  <!-- Sparkles -->
+  <path d="M 122 128 L 130 146 L 148 154 L 130 162 L 122 180 L 114 162 L 96 154 L 114 146 Z" fill="#FFBE55" />
+  <circle cx="394" cy="144" r="14" fill="#A5D8FF" />
+</svg>

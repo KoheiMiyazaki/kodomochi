@@ -1,0 +1,27 @@
+{
+  "id": "./",
+  "name": "こどもっち - 0〜3歳向け知育ミニゲーム",
+  "short_name": "こどもっち",
+  "description": "0〜3歳の乳幼児が直感的に遊べる9つの知育ミニゲーム集PWA",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#FFFBF2",
+  "background_color": "#FFFBF2",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}

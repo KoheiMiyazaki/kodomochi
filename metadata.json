@@ -1,0 +1,8 @@
+{
+  "name": "こどもっち",
+  "description": "0〜3歳向けの知育ミニゲーム集PWA（Webアプリ）",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
