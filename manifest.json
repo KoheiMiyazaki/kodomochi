@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "こどもっち - 0〜3歳向け知育ミニゲーム",
+  "name": "こどもっち - 0〜1歳向け知育ミニゲーム",
   "short_name": "こどもっち",
-  "description": "0〜3歳の乳幼児が直感的に遊べる9つの知育ミニゲーム集PWA",
+  "description": "0〜1歳の赤ちゃんが直感的に遊べる9つの知育ミニゲーム集PWA",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

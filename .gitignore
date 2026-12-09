@@ -3,8 +3,14 @@ build/
 dist/
 coverage/
 .DS_Store
+Thumbs.db
 *.log
+*.tmp
+*.bak
 .env*
 !.env.example
+.vscode/
+.idea/
+.playwright-cli/
 .aistudio/
 .aistudio

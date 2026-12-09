@@ -1,5 +1,5 @@
 /* ==========================================================================
-   こどもっち - 0〜3歳向け知育ミニゲーム集PWA
+   こどもっち - 0〜1歳向け知育ミニゲーム集PWA
    1. 可変データ定義セクション（拡張性ハーネス・オンメモリSVG）
    ========================================================================== */
 
@@ -13,22 +13,22 @@ const APP_SETTINGS_DEFAULTS = {
 const AGE_GROUPS = [
   {
     index: 0,
-    title: '0〜1さい',
-    subtitle: 'さわる・みる',
+    title: '0〜1さい・さわる＆みる',
+    subtitle: 'はじめての ゆびあそび',
     /* TODO: 画像・音声差し替え用パス */
     imageAssetPath: null,
   },
   {
     index: 1,
-    title: '1〜2さい',
-    subtitle: 'なぞる・しる',
+    title: '0〜1さい・うごく＆おと',
+    subtitle: 'うごきと おとを たのしむ',
     /* TODO: 画像・音声差し替え用パス */
     imageAssetPath: null,
   },
   {
     index: 2,
-    title: '2〜3さい',
-    subtitle: 'くらべる・はめる',
+    title: '0〜1さい・びっくり＆ひかり',
+    subtitle: 'へんかと ひかりの せかい',
     /* TODO: 画像・音声差し替え用パス */
     imageAssetPath: null,
   },
@@ -38,7 +38,7 @@ const AGE_GROUPS = [
    共通インラインSVGパーツ生成ヘルパー（オンメモリリソース原則）
    -------------------------------------------------------------------------- */
 const SVG_ILLUSTRATIONS = {
-  // くま（シャボン玉・いないいないばあ共通ベース）
+  // くま・うさぎ・ねこ・ぱんだ・かえる（シャボン玉＆いないいないばあ）
   bearOpen: `
     <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
       <circle cx="52" cy="54" r="28" fill="#E8A87C"/>
@@ -63,7 +63,6 @@ const SVG_ILLUSTRATIONS = {
       <circle cx="100" cy="108" r="68" fill="#F2B88D"/>
       <ellipse cx="100" cy="126" rx="32" ry="25" fill="#FFF6EC"/>
       <ellipse cx="100" cy="116" rx="10" ry="7" fill="#5D4037"/>
-      <!-- 両手で顔を隠す -->
       <ellipse cx="68" cy="104" rx="28" ry="34" transform="rotate(-12 68 104)" fill="#E8A87C" stroke="#D18E62" stroke-width="3"/>
       <ellipse cx="132" cy="104" rx="28" ry="34" transform="rotate(12 132 104)" fill="#E8A87C" stroke="#D18E62" stroke-width="3"/>
       <circle cx="62" cy="96" r="8" fill="#FFD3B6"/>
@@ -164,296 +163,214 @@ const SVG_ILLUSTRATIONS = {
       <ellipse cx="132" cy="84" rx="26" ry="30" transform="rotate(12 132 84)" fill="#70C36E" stroke="#57A955" stroke-width="3"/>
     </svg>`,
 
-  // 図鑑・比較用モチーフSVG
-  dog: `
-    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="36" cy="78" rx="18" ry="34" transform="rotate(16 36 78)" fill="#C68B59"/>
-      <ellipse cx="124" cy="78" rx="18" ry="34" transform="rotate(-16 124 78)" fill="#C68B59"/>
-      <circle cx="80" cy="82" r="46" fill="#E6AE75"/>
-      <ellipse cx="80" cy="96" rx="24" ry="19" fill="#FFF3E0"/>
-      <ellipse cx="80" cy="87" rx="8" ry="6" fill="#4A352E"/>
-      <circle cx="62" cy="72" r="6" fill="#4A352E"/>
-      <circle cx="98" cy="72" r="6" fill="#4A352E"/>
-      <circle cx="60" cy="70" r="2" fill="#FFFFFF"/>
-      <circle cx="96" cy="70" r="2" fill="#FFFFFF"/>
-      <path d="M70 100 Q80 110 90 100" fill="none" stroke="#4A352E" stroke-width="4" stroke-linecap="round"/>
-      <ellipse cx="80" cy="109" rx="7" ry="8" fill="#FF8FA3"/>
+  // タマゴから飛び出す10種類のサプライズSVG
+  chick: `
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="120" rx="56" ry="52" fill="#FFE066" stroke="#F4B942" stroke-width="4"/>
+      <ellipse cx="50" cy="122" rx="14" ry="20" transform="rotate(20 50 122)" fill="#FFD166"/>
+      <ellipse cx="150" cy="122" rx="14" ry="20" transform="rotate(-20 150 122)" fill="#FFD166"/>
+      <path d="M92 68 Q100 50 108 68" fill="#FFE066" stroke="#F4B942" stroke-width="4"/>
+      <circle cx="80" cy="106" r="7" fill="#433831"/><circle cx="78" cy="103" r="2.5" fill="#FFFFFF"/>
+      <circle cx="120" cy="106" r="7" fill="#433831"/><circle cx="118" cy="103" r="2.5" fill="#FFFFFF"/>
+      <polygon points="92,118 108,118 100,130" fill="#FF8C42"/>
+      <ellipse cx="66" cy="120" rx="10" ry="6" fill="#FF9AA2" opacity="0.65"/>
+      <ellipse cx="134" cy="120" rx="10" ry="6" fill="#FF9AA2" opacity="0.65"/>
     </svg>`,
-  cat: `
-    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-      <polygon points="36,68 42,26 72,50" fill="#FFB86C"/>
-      <polygon points="124,68 118,26 88,50" fill="#FFB86C"/>
-      <circle cx="80" cy="86" r="44" fill="#FFD194"/>
-      <circle cx="63" cy="78" r="6" fill="#4A352E"/>
-      <circle cx="97" cy="78" r="6" fill="#4A352E"/>
-      <circle cx="61" cy="76" r="2" fill="#FFFFFF"/>
-      <circle cx="95" cy="76" r="2" fill="#FFFFFF"/>
-      <polygon points="75,90 85,90 80,96" fill="#FF8599"/>
-      <path d="M70 101 Q80 110 90 101" fill="none" stroke="#4A352E" stroke-width="3.8" stroke-linecap="round"/>
-      <line x1="34" y1="86" x2="54" y2="90" stroke="#9C7A54" stroke-width="3" stroke-linecap="round"/>
-      <line x1="34" y1="96" x2="54" y2="96" stroke="#9C7A54" stroke-width="3" stroke-linecap="round"/>
-      <line x1="126" y1="86" x2="106" y2="90" stroke="#9C7A54" stroke-width="3" stroke-linecap="round"/>
-      <line x1="126" y1="96" x2="106" y2="96" stroke="#9C7A54" stroke-width="3" stroke-linecap="round"/>
+  dinosaur: `
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="62,48 76,34 86,52" fill="#FFD166"/>
+      <polygon points="48,74 60,56 72,72" fill="#FFD166"/>
+      <polygon points="42,102 52,86 64,102" fill="#FFD166"/>
+      <path d="M60 154 C54 114 66 56 106 54 C138 52 152 72 150 92 C148 106 130 110 124 112 C136 122 142 146 136 164 L64 164 Z" fill="#74C69D" stroke="#40916C" stroke-width="4"/>
+      <ellipse cx="108" cy="134" rx="22" ry="26" fill="#D8F3DC"/>
+      <circle cx="118" cy="76" r="7" fill="#2D4739"/><circle cx="116" cy="74" r="2.5" fill="#FFFFFF"/>
+      <path d="M124 94 Q136 100 146 92" fill="none" stroke="#2D4739" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="114" cy="92" rx="8" ry="5" fill="#FF9AA2" opacity="0.6"/>
     </svg>`,
-  elephant: `
-    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="32" cy="78" rx="22" ry="34" fill="#8CC5E3"/>
-      <ellipse cx="34" cy="78" rx="13" ry="22" fill="#FFC2D1"/>
-      <ellipse cx="128" cy="78" rx="22" ry="34" fill="#8CC5E3"/>
-      <ellipse cx="126" cy="78" rx="13" ry="22" fill="#FFC2D1"/>
-      <circle cx="80" cy="78" r="42" fill="#A6D5EE"/>
-      <path d="M73 84 Q73 128 96 130 Q108 130 106 118" fill="none" stroke="#A6D5EE" stroke-width="18" stroke-linecap="round"/>
-      <circle cx="62" cy="68" r="5.5" fill="#3D4C59"/>
-      <circle cx="98" cy="68" r="5.5" fill="#3D4C59"/>
-      <circle cx="60" cy="66" r="2" fill="#FFFFFF"/>
-      <circle cx="96" cy="66" r="2" fill="#FFFFFF"/>
-      <ellipse cx="52" cy="82" rx="7" ry="4.5" fill="#FF9AA2" opacity="0.6"/>
-      <ellipse cx="108" cy="82" rx="7" ry="4.5" fill="#FF9AA2" opacity="0.6"/>
-    </svg>`,
-  policeCar: `
-    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-      <rect x="70" y="34" width="20" height="14" rx="5" fill="#FF595E"/>
-      <path d="M38 82 L50 48 Q54 44 62 44 L98 44 Q106 44 110 48 L122 82 Z" fill="#FFFFFF" stroke="#433831" stroke-width="4"/>
-      <rect x="22" y="78" width="116" height="40" rx="14" fill="#3E4452" stroke="#2D313B" stroke-width="4"/>
-      <rect x="24" y="78" width="112" height="16" rx="6" fill="#FFFFFF"/>
-      <rect x="52" y="52" width="24" height="20" rx="4" fill="#BCE3FF"/>
-      <rect x="84" y="52" width="24" height="20" rx="4" fill="#BCE3FF"/>
-      <circle cx="48" cy="118" r="16" fill="#3D3A4B"/>
-      <circle cx="48" cy="118" r="7" fill="#E2E8F0"/>
-      <circle cx="112" cy="118" r="16" fill="#3D3A4B"/>
-      <circle cx="112" cy="118" r="7" fill="#E2E8F0"/>
-      <circle cx="30" cy="94" r="5" fill="#FFD166"/>
-      <circle cx="130" cy="94" r="5" fill="#FFD166"/>
-    </svg>`,
-  fireTruck: `
-    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-      <rect x="34" y="36" width="64" height="12" rx="5" fill="#E2E8F0" stroke="#94A3B8" stroke-width="3"/>
-      <line x1="46" y1="36" x2="46" y2="48" stroke="#94A3B8" stroke-width="3"/>
-      <line x1="62" y1="36" x2="62" y2="48" stroke="#94A3B8" stroke-width="3"/>
-      <line x1="78" y1="36" x2="78" y2="48" stroke="#94A3B8" stroke-width="3"/>
-      <rect x="104" y="42" width="14" height="10" rx="4" fill="#FFBE0B"/>
-      <path d="M22 66 Q22 52 36 52 L116 52 Q132 52 136 74 L138 116 Q138 122 130 122 L28 122 Q22 122 22 114 Z" fill="#FF595E" stroke="#C93B40" stroke-width="4"/>
-      <rect x="92" y="60" width="32" height="26" rx="6" fill="#BCE3FF"/>
-      <rect x="34" y="88" width="46" height="10" rx="4" fill="#FFFFFF" opacity="0.9"/>
-      <circle cx="48" cy="122" r="16" fill="#3D3A4B"/>
-      <circle cx="48" cy="122" r="7" fill="#E2E8F0"/>
-      <circle cx="112" cy="122" r="16" fill="#3D3A4B"/>
-      <circle cx="112" cy="122" r="7" fill="#E2E8F0"/>
-    </svg>`,
-  train: `
-    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-      <rect x="18" y="48" width="124" height="66" rx="18" fill="#52B788" stroke="#3B936B" stroke-width="4"/>
-      <rect x="18" y="84" width="124" height="14" fill="#FFD166"/>
-      <rect x="32" y="60" width="24" height="20" rx="5" fill="#E6F6FF"/>
-      <rect x="64" y="60" width="24" height="20" rx="5" fill="#E6F6FF"/>
-      <rect x="96" y="60" width="32" height="20" rx="5" fill="#E6F6FF"/>
-      <circle cx="44" cy="116" r="12" fill="#3D3A4B"/>
-      <circle cx="78" cy="116" r="12" fill="#3D3A4B"/>
-      <circle cx="116" cy="116" r="12" fill="#3D3A4B"/>
-      <rect x="52" y="38" width="56" height="10" rx="4" fill="#74C69D"/>
-    </svg>`,
-  ant: `
-    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-      <g transform="translate(80, 95) scale(0.56) translate(-80, -80)">
-        <circle cx="46" cy="84" r="20" fill="#7F5539"/>
-        <circle cx="80" cy="84" r="15" fill="#9C6644"/>
-        <circle cx="112" cy="78" r="18" fill="#7F5539"/>
-        <circle cx="118" cy="73" r="4" fill="#FFFFFF"/>
-        <circle cx="119" cy="73" r="2" fill="#222"/>
-        <path d="M116 60 Q124 44 134 46" fill="none" stroke="#582F0E" stroke-width="4" stroke-linecap="round"/>
-        <path d="M108 60 Q112 42 122 40" fill="none" stroke="#582F0E" stroke-width="4" stroke-linecap="round"/>
-        <path d="M72 98 L62 120 M80 98 L80 122 M88 98 L98 120" stroke="#582F0E" stroke-width="5" stroke-linecap="round"/>
-      </g>
-    </svg>`,
-  watermelon: `
-    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="80" cy="82" r="54" fill="#40916C" stroke="#2D6A4F" stroke-width="4"/>
-      <path d="M55 34 Q46 82 55 130" fill="none" stroke="#1B4332" stroke-width="8" stroke-linecap="round"/>
-      <path d="M80 28 Q74 82 80 136" fill="none" stroke="#1B4332" stroke-width="8" stroke-linecap="round"/>
-      <path d="M105 34 Q114 82 105 130" fill="none" stroke="#1B4332" stroke-width="8" stroke-linecap="round"/>
-      <path d="M74 28 Q80 16 90 18" fill="none" stroke="#52B788" stroke-width="5" stroke-linecap="round"/>
+  apple: `
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <path d="M100 60 Q106 34 126 30" fill="none" stroke="#6F4E37" stroke-width="8" stroke-linecap="round"/>
+      <ellipse cx="122" cy="40" rx="18" ry="10" transform="rotate(-24 122 40)" fill="#52B788"/>
+      <path d="M100 60 C76 48 42 62 42 104 C42 148 72 172 90 168 C96 167 100 162 100 162 C100 162 104 167 110 168 C128 172 158 148 158 104 C158 62 124 48 100 60 Z" fill="#FF595E" stroke="#D93D42" stroke-width="4"/>
+      <ellipse cx="70" cy="86" rx="10" ry="18" transform="rotate(20 70 86)" fill="#FFFFFF" opacity="0.35"/>
+      <circle cx="82" cy="108" r="6" fill="#433831"/><circle cx="118" cy="108" r="6" fill="#433831"/>
+      <path d="M90 124 Q100 134 110 124" fill="none" stroke="#433831" stroke-width="4.5" stroke-linecap="round"/>
     </svg>`,
   strawberry: `
-    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-      <g transform="translate(80, 95) scale(0.65) translate(-80, -80)">
-        <path d="M80 136 C44 126 32 82 44 54 C54 38 106 38 116 54 C128 82 116 126 80 136 Z" fill="#FF595E"/>
-        <path d="M54 50 L68 34 L80 46 L92 34 L106 50 L80 56 Z" fill="#52B788"/>
-        <circle cx="64" cy="74" r="3.5" fill="#FFE66D"/>
-        <circle cx="94" cy="74" r="3.5" fill="#FFE66D"/>
-        <circle cx="80" cy="92" r="3.5" fill="#FFE66D"/>
-        <circle cx="68" cy="108" r="3.5" fill="#FFE66D"/>
-        <circle cx="92" cy="108" r="3.5" fill="#FFE66D"/>
-      </g>
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <path d="M100 168 C54 156 38 100 54 66 C66 44 134 44 146 66 C162 100 146 156 100 168 Z" fill="#FF595E" stroke="#D93D42" stroke-width="4"/>
+      <path d="M62 60 L82 38 L100 54 L118 38 L138 60 L100 68 Z" fill="#52B788"/>
+      <circle cx="76" cy="92" r="4.5" fill="#FFE66D"/>
+      <circle cx="124" cy="92" r="4.5" fill="#FFE66D"/>
+      <circle cx="100" cy="116" r="4.5" fill="#FFE66D"/>
+      <circle cx="82" cy="136" r="4.5" fill="#FFE66D"/>
+      <circle cx="118" cy="136" r="4.5" fill="#FFE66D"/>
+      <circle cx="84" cy="100" r="5.5" fill="#433831"/><circle cx="116" cy="100" r="5.5" fill="#433831"/>
+      <path d="M92 114 Q100 122 108 114" fill="none" stroke="#433831" stroke-width="4" stroke-linecap="round"/>
     </svg>`,
-  truck: `
-    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-      <rect x="18" y="48" width="76" height="58" rx="10" fill="#FFBE0B" stroke="#E09F00" stroke-width="4"/>
-      <path d="M94 64 L124 64 Q138 64 140 82 L140 106 L94 106 Z" fill="#FB8500" stroke="#D97200" stroke-width="4"/>
-      <rect x="104" y="72" width="24" height="18" rx="4" fill="#E0F4FF"/>
-      <circle cx="44" cy="112" r="16" fill="#3D3A4B"/>
-      <circle cx="44" cy="112" r="7" fill="#E2E8F0"/>
-      <circle cx="118" cy="112" r="16" fill="#3D3A4B"/>
-      <circle cx="118" cy="112" r="7" fill="#E2E8F0"/>
-    </svg>`,
-  balloon: `
-    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-      <path d="M80 106 Q72 126 86 142" fill="none" stroke="#94A3B8" stroke-width="3.5" stroke-linecap="round"/>
-      <ellipse cx="80" cy="64" rx="32" ry="38" fill="#FF9AA2"/>
-      <ellipse cx="68" cy="50" rx="8" ry="13" transform="rotate(-20 68 50)" fill="#FFFFFF" opacity="0.5"/>
-      <polygon points="75,101 85,101 80,108" fill="#FF9AA2"/>
-    </svg>`,
-  whale: `
-    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-      <path d="M74 38 Q66 20 52 24" fill="none" stroke="#74C0FC" stroke-width="5" stroke-linecap="round"/>
-      <path d="M82 38 Q90 20 104 24" fill="none" stroke="#74C0FC" stroke-width="5" stroke-linecap="round"/>
-      <path d="M24 88 C24 54 62 44 96 52 C122 58 134 78 134 94 C134 114 110 124 72 124 C42 124 24 110 24 88 Z" fill="#4DABF7"/>
-      <path d="M132 92 L150 74 L146 96 L152 112 Z" fill="#339AF0"/>
-      <path d="M44 116 Q80 128 118 110 L110 120 Q74 128 44 116 Z" fill="#E7F5FF"/>
-      <circle cx="52" cy="84" r="5" fill="#212529"/>
-      <circle cx="50" cy="82" r="2" fill="#FFFFFF"/>
-    </svg>`,
-  smallFish: `
-    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-      <g transform="translate(80, 88) scale(0.62) translate(-80, -80)">
-        <polygon points="112,80 140,60 136,100" fill="#FFD166"/>
-        <ellipse cx="76" cy="80" rx="40" ry="26" fill="#FF9F68"/>
-        <circle cx="54" cy="74" r="5" fill="#212529"/>
-        <circle cx="52" cy="72" r="2" fill="#FFFFFF"/>
-      </g>
-    </svg>`,
-  cheetah: `
-    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-      <path d="M26 88 Q10 74 22 62" fill="none" stroke="#F4B942" stroke-width="8" stroke-linecap="round"/>
-      <ellipse cx="74" cy="88" rx="40" ry="22" fill="#FFD166"/>
-      <circle cx="116" cy="64" r="20" fill="#FFD166"/>
-      <circle cx="106" cy="46" r="7" fill="#F4B942"/>
-      <circle cx="126" cy="46" r="7" fill="#F4B942"/>
-      <circle cx="122" cy="62" r="4" fill="#3D3A4B"/>
-      <circle cx="62" cy="84" r="4" fill="#8C5A1E"/>
-      <circle cx="78" cy="92" r="4" fill="#8C5A1E"/>
-      <circle cx="92" cy="82" r="4" fill="#8C5A1E"/>
-      <path d="M46 106 L34 132 M64 106 L58 134 M92 106 L104 132 M104 102 L124 126" stroke="#F4B942" stroke-width="9" stroke-linecap="round"/>
+  penguin: `
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="100" cy="112" rx="58" ry="64" fill="#4B5D78"/>
+      <ellipse cx="100" cy="122" rx="42" ry="48" fill="#FFFFFF"/>
+      <ellipse cx="44" cy="118" rx="14" ry="30" transform="rotate(18 44 118)" fill="#4B5D78"/>
+      <ellipse cx="156" cy="118" rx="14" ry="30" transform="rotate(-18 156 118)" fill="#4B5D78"/>
+      <circle cx="80" cy="94" r="6.5" fill="#2D3748"/><circle cx="78" cy="91" r="2.5" fill="#FFFFFF"/>
+      <circle cx="120" cy="94" r="6.5" fill="#2D3748"/><circle cx="118" cy="91" r="2.5" fill="#FFFFFF"/>
+      <polygon points="90,104 110,104 100,116" fill="#FFA94D"/>
+      <ellipse cx="78" cy="172" rx="16" ry="8" fill="#FFA94D"/>
+      <ellipse cx="122" cy="172" rx="16" ry="8" fill="#FFA94D"/>
     </svg>`,
   turtle: `
-    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-      <ellipse cx="124" cy="88" rx="16" ry="13" fill="#8CD790"/>
-      <circle cx="128" cy="84" r="3.5" fill="#2D4739"/>
-      <path d="M36 96 C36 56 108 56 108 96 Z" fill="#52B788" stroke="#2D6A4F" stroke-width="4"/>
-      <path d="M56 76 L72 64 L88 76 L72 88 Z" fill="#74C69D"/>
-      <ellipse cx="50" cy="108" rx="10" ry="12" fill="#8CD790"/>
-      <ellipse cx="94" cy="108" rx="10" ry="12" fill="#8CD790"/>
-      <rect x="30" y="94" width="82" height="10" rx="5" fill="#D8F3DC"/>
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <ellipse cx="150" cy="112" rx="22" ry="18" fill="#8CD790"/>
+      <circle cx="156" cy="106" r="5" fill="#2D4739"/><circle cx="154" cy="104" r="2" fill="#FFFFFF"/>
+      <path d="M40 124 C40 68 134 68 134 124 Z" fill="#52B788" stroke="#2D6A4F" stroke-width="5"/>
+      <path d="M68 96 L88 80 L108 96 L88 112 Z" fill="#74C69D"/>
+      <ellipse cx="62" cy="142" rx="14" ry="16" fill="#8CD790"/>
+      <ellipse cx="114" cy="142" rx="14" ry="16" fill="#8CD790"/>
+      <rect x="34" y="122" width="106" height="12" rx="6" fill="#D8F3DC"/>
     </svg>`,
-  shinkansen: `
-    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-      <path d="M18 106 L18 68 Q18 54 36 54 L104 54 Q138 56 146 96 Q148 106 134 106 Z" fill="#FFFFFF" stroke="#339AF0" stroke-width="4"/>
-      <path d="M18 88 L142 88" stroke="#339AF0" stroke-width="10"/>
-      <rect x="34" y="64" width="18" height="14" rx="4" fill="#74C0FC"/>
-      <rect x="60" y="64" width="18" height="14" rx="4" fill="#74C0FC"/>
-      <rect x="86" y="64" width="18" height="14" rx="4" fill="#74C0FC"/>
-      <path d="M112 66 Q128 68 134 80 L112 80 Z" fill="#334155"/>
-      <circle cx="44" cy="112" r="9" fill="#475569"/>
-      <circle cx="106" cy="112" r="9" fill="#475569"/>
+  banana: `
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <path d="M42 138 C78 172 148 152 164 62 C168 44 150 34 142 48 C126 106 86 128 48 118 C34 114 30 128 42 138 Z" fill="#FFE066" stroke="#F4B942" stroke-width="5" stroke-linejoin="round"/>
+      <rect x="148" y="34" width="10" height="14" rx="4" transform="rotate(24 148 34)" fill="#8D6E63"/>
+      <circle cx="102" cy="114" r="5.5" fill="#433831"/><circle cx="126" cy="100" r="5.5" fill="#433831"/>
+      <path d="M110 120 Q120 126 126 116" fill="none" stroke="#433831" stroke-width="4" stroke-linecap="round"/>
     </svg>`,
-  bicycle: `
-    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-      <circle cx="44" cy="104" r="24" fill="none" stroke="#475569" stroke-width="6"/>
-      <circle cx="116" cy="104" r="24" fill="none" stroke="#475569" stroke-width="6"/>
-      <path d="M44 104 L72 68 L104 68 L82 104 Z" fill="none" stroke="#FF7B54" stroke-width="6" stroke-linejoin="round"/>
-      <line x1="104" y1="68" x2="116" y2="104" stroke="#FF7B54" stroke-width="6" stroke-linecap="round"/>
-      <line x1="62" y1="58" x2="78" y2="58" stroke="#334155" stroke-width="7" stroke-linecap="round"/>
-      <path d="M98 54 L112 54" stroke="#334155" stroke-width="6" stroke-linecap="round"/>
-      <line x1="104" y1="68" x2="100" y2="54" stroke="#94A3B8" stroke-width="5"/>
+  pig: `
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="48,76 54,38 86,58" fill="#FFB3C6"/>
+      <polygon points="152,76 146,38 114,58" fill="#FFB3C6"/>
+      <circle cx="100" cy="112" r="62" fill="#FFC2D1" stroke="#FF9EBB" stroke-width="4"/>
+      <ellipse cx="100" cy="124" rx="24" ry="17" fill="#FF8FA3"/>
+      <circle cx="91" cy="124" r="4.5" fill="#5A2A38"/>
+      <circle cx="109" cy="124" r="4.5" fill="#5A2A38"/>
+      <circle cx="72" cy="98" r="6.5" fill="#433831"/><circle cx="70" cy="95" r="2.5" fill="#FFFFFF"/>
+      <circle cx="128" cy="98" r="6.5" fill="#433831"/><circle cx="126" cy="95" r="2.5" fill="#FFFFFF"/>
+      <path d="M88 148 Q100 158 112 148" fill="none" stroke="#5A2A38" stroke-width="4" stroke-linecap="round"/>
     </svg>`,
   rocket: `
-    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-      <g transform="rotate(90 80 80)">
-        <path d="M80 18 C104 42 108 82 100 112 L60 112 C52 82 56 42 80 18 Z" fill="#FFFFFF" stroke="#FF6B6B" stroke-width="4"/>
-        <path d="M80 18 C92 30 98 44 101 56 L59 56 C62 44 68 30 80 18 Z" fill="#FF6B6B"/>
-        <polygon points="58,92 38,118 60,112" fill="#4DABF7"/>
-        <polygon points="102,92 122,118 100,112" fill="#4DABF7"/>
-        <circle cx="80" cy="76" r="13" fill="#A5D8FF" stroke="#339AF0" stroke-width="4"/>
-        <polygon points="68,114 92,114 80,142" fill="#FFD166"/>
+    <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <path d="M100 24 C130 54 134 104 124 142 L76 142 C66 104 70 54 100 24 Z" fill="#FFFFFF" stroke="#FF6B6B" stroke-width="5"/>
+      <path d="M100 24 C115 39 123 56 126 72 L74 72 C77 56 85 39 100 24 Z" fill="#FF6B6B"/>
+      <polygon points="72,114 46,150 76,142" fill="#4DABF7"/>
+      <polygon points="128,114 154,150 124,142" fill="#4DABF7"/>
+      <circle cx="100" cy="98" r="18" fill="#A5D8FF" stroke="#339AF0" stroke-width="5"/>
+      <polygon points="84,144 116,144 100,180" fill="#FFD166"/>
+    </svg>`,
+
+  // 昼・夜パターンSVG（各4パターン）
+  daySunClouds: `
+    <svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="160" cy="108" r="56" fill="#FFD43B" stroke="#FFA94D" stroke-width="6"/>
+      <g stroke="#FFD43B" stroke-width="8" stroke-linecap="round">
+        <line x1="160" y1="22" x2="160" y2="38"/><line x1="160" y1="178" x2="160" y2="194"/>
+        <line x1="74" y1="108" x2="90" y2="108"/><line x1="230" y1="108" x2="246" y2="108"/>
+        <line x1="99" y1="47" x2="110" y2="58"/><line x1="210" y1="158" x2="221" y2="169"/>
+        <line x1="221" y1="47" x2="210" y2="58"/><line x1="110" y1="158" x2="99" y2="169"/>
+      </g>
+      <circle cx="142" cy="102" r="5.5" fill="#5A3E28"/><circle cx="178" cy="102" r="5.5" fill="#5A3E28"/>
+      <path d="M144 120 Q160 134 176 120" fill="none" stroke="#5A3E28" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="128" cy="114" rx="8" ry="5" fill="#FF8787" opacity="0.55"/>
+      <ellipse cx="192" cy="114" rx="8" ry="5" fill="#FF8787" opacity="0.55"/>
+      <g fill="#FFFFFF">
+        <circle cx="66" cy="186" r="24"/><circle cx="92" cy="176" r="30"/><circle cx="122" cy="188" r="22"/>
+        <circle cx="206" cy="184" r="22"/><circle cx="234" cy="174" r="28"/><circle cx="262" cy="186" r="22"/>
       </g>
     </svg>`,
-  snail: `
-    <svg viewBox="0 0 160 160" xmlns="http://www.w3.org/2000/svg">
-      <path d="M24 114 Q76 118 124 104 Q138 100 134 90 Q128 84 116 92 Q100 104 34 104 Z" fill="#B7E4C7" stroke="#74C69D" stroke-width="3"/>
-      <line x1="126" y1="88" x2="134" y2="70" stroke="#74C69D" stroke-width="4" stroke-linecap="round"/>
-      <line x1="118" y1="88" x2="120" y2="68" stroke="#74C69D" stroke-width="4" stroke-linecap="round"/>
-      <circle cx="134" cy="70" r="4" fill="#2D6A4F"/>
-      <circle cx="120" cy="68" r="4" fill="#2D6A4F"/>
-      <circle cx="72" cy="82" r="28" fill="#F4A261" stroke="#E76F51" stroke-width="4"/>
-      <path d="M72 82 m-14 0 a 14 14 0 1 0 28 0 a 10 10 0 1 0 -20 0" fill="none" stroke="#FFF3E0" stroke-width="4" stroke-linecap="round"/>
+  dayRainbow: `
+    <svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
+      <path d="M40 200 A120 120 0 0 1 280 200" fill="none" stroke="#FF6B6B" stroke-width="18" stroke-linecap="round"/>
+      <path d="M58 200 A102 102 0 0 1 262 200" fill="none" stroke="#FFD43B" stroke-width="18" stroke-linecap="round"/>
+      <path d="M76 200 A84 84 0 0 1 244 200" fill="none" stroke="#69DB7C" stroke-width="18" stroke-linecap="round"/>
+      <path d="M94 200 A66 66 0 0 1 226 200" fill="none" stroke="#74C0FC" stroke-width="18" stroke-linecap="round"/>
+      <circle cx="264" cy="54" r="28" fill="#FFE066" stroke="#FFA94D" stroke-width="4"/>
+      <g fill="#FFFFFF">
+        <circle cx="52" cy="202" r="22"/><circle cx="78" cy="196" r="26"/><circle cx="104" cy="204" r="20"/>
+        <circle cx="216" cy="204" r="20"/><circle cx="242" cy="196" r="26"/><circle cx="268" cy="202" r="22"/>
+      </g>
     </svg>`,
-};
+  dayButterflies: `
+    <svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="72" cy="64" r="34" fill="#FFE066" stroke="#FFA94D" stroke-width="5"/>
+      <g transform="translate(150 96)">
+        <ellipse cx="-24" cy="-14" rx="22" ry="18" fill="#FF9AA2"/>
+        <ellipse cx="24" cy="-14" rx="22" ry="18" fill="#FF9AA2"/>
+        <ellipse cx="-20" cy="14" rx="16" ry="14" fill="#FFD166"/>
+        <ellipse cx="20" cy="14" rx="16" ry="14" fill="#FFD166"/>
+        <rect x="-4" y="-22" width="8" height="46" rx="4" fill="#5A4636"/>
+      </g>
+      <g transform="translate(242 74) scale(0.75)">
+        <ellipse cx="-24" cy="-14" rx="22" ry="18" fill="#A5D8FF"/>
+        <ellipse cx="24" cy="-14" rx="22" ry="18" fill="#A5D8FF"/>
+        <ellipse cx="-20" cy="14" rx="16" ry="14" fill="#B5EAD7"/>
+        <ellipse cx="20" cy="14" rx="16" ry="14" fill="#B5EAD7"/>
+        <rect x="-4" y="-22" width="8" height="46" rx="4" fill="#5A4636"/>
+      </g>
+      <path d="M0 205 Q160 175 320 205 L320 260 L0 260 Z" fill="#8CE99A"/>
+      <circle cx="80" cy="216" r="14" fill="#FF8FA3"/><circle cx="80" cy="216" r="6" fill="#FFE066"/>
+      <circle cx="164" cy="208" r="16" fill="#FFFFFF"/><circle cx="164" cy="208" r="7" fill="#FFD43B"/>
+      <circle cx="248" cy="218" r="14" fill="#FFD6E0"/><circle cx="248" cy="218" r="6" fill="#FFE066"/>
+    </svg>`,
+  dayBalloon: `
+    <svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="64" cy="56" r="28" fill="#FFE066"/>
+      <ellipse cx="164" cy="100" rx="52" ry="60" fill="#FF8FA3"/>
+      <path d="M164 40 Q138 100 164 160" fill="none" stroke="#FFE066" stroke-width="18"/>
+      <path d="M164 40 Q190 100 164 160" fill="none" stroke="#74C0FC" stroke-width="14"/>
+      <line x1="146" y1="158" x2="152" y2="184" stroke="#6D5449" stroke-width="3"/>
+      <line x1="182" y1="158" x2="176" y2="184" stroke="#6D5449" stroke-width="3"/>
+      <rect x="146" y="182" width="36" height="24" rx="6" fill="#E6AE75" stroke="#B67B45" stroke-width="3"/>
+      <g fill="#FFFFFF" opacity="0.9">
+        <circle cx="242" cy="96" r="18"/><circle cx="264" cy="88" r="24"/><circle cx="286" cy="98" r="16"/>
+      </g>
+    </svg>`,
 
-// パズル用シルエット＆カラー共通ジオメトリ（シルエットとカラーが100%一致）
-function makePuzzlePair(colorSvg, silhouettePathD, viewBox = '0 0 140 140') {
-  return {
-    colorSvg: `<svg viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg">${colorSvg}</svg>`,
-    silhouetteSvg: `<svg viewBox="${viewBox}" xmlns="http://www.w3.org/2000/svg"><path d="${silhouettePathD}" fill="#3D3A4B"/></svg>`,
-  };
-}
-
-const PUZZLE_SHAPES = {
-  star: makePuzzlePair(
-    `<path d="M70 12 L87 48 L127 53 L98 80 L105 120 L70 101 L35 120 L42 80 L13 53 L53 48 Z" fill="#FFD166" stroke="#F4A261" stroke-width="5" stroke-linejoin="round"/>
-     <circle cx="58" cy="68" r="4.5" fill="#433831"/><circle cx="82" cy="68" r="4.5" fill="#433831"/>
-     <path d="M62 80 Q70 87 78 80" fill="none" stroke="#433831" stroke-width="4" stroke-linecap="round"/>`,
-    'M70 12 L87 48 L127 53 L98 80 L105 120 L70 101 L35 120 L42 80 L13 53 L53 48 Z'
-  ),
-  heart: makePuzzlePair(
-    `<path d="M70 120 C70 120 18 88 18 52 C18 32 34 20 50 20 C60 20 67 26 70 33 C73 26 80 20 90 20 C106 20 122 32 122 52 C122 88 70 120 70 120 Z" fill="#FF758F" stroke="#E05772" stroke-width="5" stroke-linejoin="round"/>
-     <circle cx="54" cy="56" r="4.5" fill="#433831"/><circle cx="86" cy="56" r="4.5" fill="#433831"/>
-     <path d="M62 70 Q70 78 78 70" fill="none" stroke="#433831" stroke-width="4" stroke-linecap="round"/>`,
-    'M70 120 C70 120 18 88 18 52 C18 32 34 20 50 20 C60 20 67 26 70 33 C73 26 80 20 90 20 C106 20 122 32 122 52 C122 88 70 120 70 120 Z'
-  ),
-  moon: makePuzzlePair(
-    `<path d="M96 20 C58 20 30 48 30 82 C30 112 58 128 96 120 C70 112 62 92 62 72 C62 46 74 30 96 20 Z" fill="#A5D8FF" stroke="#4DABF7" stroke-width="5" stroke-linejoin="round"/>`,
-    'M96 20 C58 20 30 48 30 82 C30 112 58 128 96 120 C70 112 62 92 62 72 C62 46 74 30 96 20 Z'
-  ),
-  apple: makePuzzlePair(
-    `<path d="M70 40 C52 30 24 40 24 72 C24 106 46 124 62 122 C67 121 70 118 70 118 C70 118 73 121 78 122 C94 124 116 106 116 72 C116 40 88 30 70 40 Z" fill="#FF595E" stroke="#D94348" stroke-width="4"/>
-     <path d="M70 40 Q74 20 88 18" fill="none" stroke="#6F4E37" stroke-width="6" stroke-linecap="round"/>
-     <ellipse cx="86" cy="24" rx="14" ry="7" transform="rotate(-24 86 24)" fill="#52B788"/>`,
-    'M70 40 C52 30 24 40 24 72 C24 106 46 124 62 122 C67 121 70 118 70 118 C70 118 73 121 78 122 C94 124 116 106 116 72 C116 40 88 30 70 40 Z'
-  ),
-  banana: makePuzzlePair(
-    `<path d="M30 98 C56 122 106 108 118 46 C120 34 108 26 102 36 C90 76 62 92 34 84 C24 82 22 92 30 98 Z" fill="#FFE066" stroke="#F4B942" stroke-width="4" stroke-linejoin="round"/>`,
-    'M30 98 C56 122 106 108 118 46 C120 34 108 26 102 36 C90 76 62 92 34 84 C24 82 22 92 30 98 Z'
-  ),
-  pineapple: makePuzzlePair(
-    `<path d="M52 44 L44 18 L64 32 L70 14 L76 32 L96 18 L88 44 Z" fill="#52B788"/>
-     <ellipse cx="70" cy="84" rx="34" ry="42" fill="#FFB703" stroke="#E09F00" stroke-width="4"/>
-     <path d="M46 66 L94 102 M46 102 L94 66" stroke="#FB8500" stroke-width="4" stroke-linecap="round" opacity="0.55"/>`,
-    'M52 44 L44 18 L64 32 L70 14 L76 32 L96 18 L88 44 C100 54 104 68 104 84 C104 108 88 126 70 126 C52 126 36 108 36 84 C36 68 40 54 52 44 Z'
-  ),
-  car: makePuzzlePair(
-    `<path d="M22 96 L22 72 L40 48 L96 48 L114 72 L122 76 L122 96 Z" fill="#FF6B6B" stroke="#D94B4B" stroke-width="4" stroke-linejoin="round"/>
-     <rect x="46" y="54" width="22" height="18" rx="3" fill="#E6F6FF"/>
-     <rect x="74" y="54" width="22" height="18" rx="3" fill="#E6F6FF"/>
-     <circle cx="44" cy="100" r="14" fill="#3D3A4B"/><circle cx="44" cy="100" r="6" fill="#FFFFFF"/>
-     <circle cx="98" cy="100" r="14" fill="#3D3A4B"/><circle cx="98" cy="100" r="6" fill="#FFFFFF"/>`,
-    'M22 96 L22 72 L40 48 L96 48 L114 72 L122 76 L122 96 L112 96 A14 14 0 0 1 84 96 L58 96 A14 14 0 0 1 30 96 Z'
-  ),
-  boat: makePuzzlePair(
-    `<path d="M68 20 L68 84 L112 84 Z" fill="#FFBE0B"/>
-     <path d="M62 32 L62 84 L32 84 Z" fill="#FF9AA2"/>
-     <path d="M20 90 L120 90 L104 118 L36 118 Z" fill="#4DABF7" stroke="#228BE6" stroke-width="4" stroke-linejoin="round"/>`,
-    'M68 20 L112 84 L68 84 L68 90 L120 90 L104 118 L36 118 L20 90 L62 90 L62 84 L32 84 L62 32 Z'
-  ),
-  plane: makePuzzlePair(
-    `<path d="M18 74 L56 66 L74 22 L92 22 L84 66 L124 66 L124 82 L84 82 L92 120 L74 120 L56 82 L18 74 Z" fill="#74C0FC" stroke="#339AF0" stroke-width="4" stroke-linejoin="round"/>`,
-    'M18 74 L56 66 L74 22 L92 22 L84 66 L124 66 L124 82 L84 82 L92 120 L74 120 L56 82 L18 74 Z'
-  ),
+  nightCrescent: `
+    <svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
+      <path d="M188 42 C136 42 96 84 96 134 C96 184 136 218 192 208 C154 196 138 164 138 130 C138 88 156 60 188 42 Z" fill="#FFE66D"/>
+      <path d="M62 66 L68 80 L82 86 L68 92 L62 106 L56 92 L42 86 L56 80 Z" fill="#FFF3BF"/>
+      <path d="M248 82 L254 96 L268 102 L254 108 L248 122 L242 108 L228 102 L242 96 Z" fill="#A5D8FF"/>
+      <path d="M226 176 L230 186 L240 190 L230 194 L226 204 L222 194 L212 190 L222 186 Z" fill="#FFE66D"/>
+      <circle cx="94" cy="194" r="5" fill="#FFFFFF"/><circle cx="272" cy="48" r="4" fill="#FFFFFF"/><circle cx="48" cy="146" r="4" fill="#FFD6E0"/>
+    </svg>`,
+  nightSleepMoon: `
+    <svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="160" cy="112" r="56" fill="#FFE66D"/>
+      <path d="M132 108 Q142 116 152 108" fill="none" stroke="#5A4636" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M168 108 Q178 116 188 108" fill="none" stroke="#5A4636" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="160" cy="128" r="5" fill="#FF8FA3"/>
+      <g fill="#B8C4F2">
+        <circle cx="100" cy="176" r="26"/><circle cx="136" cy="166" r="34"/><circle cx="178" cy="168" r="32"/><circle cx="216" cy="178" r="24"/>
+      </g>
+      <path d="M66 54 L70 64 L80 68 L70 72 L66 82 L62 72 L52 68 L62 64 Z" fill="#FFFFFF"/>
+      <path d="M254 62 L258 72 L268 76 L258 80 L254 90 L250 80 L240 76 L250 72 Z" fill="#FFE66D"/>
+    </svg>`,
+  nightShootingStars: `
+    <svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="76" cy="70" r="32" fill="#FFF3BF"/>
+      <line x1="258" y1="48" x2="178" y2="110" stroke="#A5D8FF" stroke-width="6" stroke-linecap="round"/>
+      <path d="M174 96 L180 108 L192 114 L180 120 L174 132 L168 120 L156 114 L168 108 Z" fill="#FFE66D"/>
+      <line x1="278" y1="126" x2="210" y2="176" stroke="#FFD6E0" stroke-width="5" stroke-linecap="round"/>
+      <path d="M206 164 L211 174 L221 179 L211 184 L206 194 L201 184 L191 179 L201 174 Z" fill="#FFF3BF"/>
+      <circle cx="64" cy="168" r="5" fill="#FFFFFF"/><circle cx="122" cy="198" r="4" fill="#A5D8FF"/><circle cx="144" cy="54" r="4" fill="#FFFFFF"/>
+    </svg>`,
+  nightPlanet: `
+    <svg viewBox="0 0 320 260" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="160" cy="126" r="48" fill="#B197FC"/>
+      <ellipse cx="160" cy="126" rx="88" ry="22" transform="rotate(-18 160 126)" fill="none" stroke="#FFD43B" stroke-width="10"/>
+      <path d="M114 114 A48 48 0 0 1 206 114" fill="#B197FC"/>
+      <path d="M62 66 L67 78 L79 83 L67 88 L62 100 L57 88 L45 83 L57 78 Z" fill="#FFE66D"/>
+      <path d="M258 64 L262 74 L272 78 L262 82 L258 92 L254 82 L244 78 L254 74 Z" fill="#9BF6FF"/>
+      <circle cx="84" cy="196" r="5" fill="#FFFFFF"/><circle cx="242" cy="194" r="5" fill="#FFD6E0"/>
+    </svg>`,
 };
 
 /* --------------------------------------------------------------------------
-   9つのミニゲーム一覧データ（ホーム3×3グリッド）
+   9つのミニゲーム一覧データ（すべて0〜1歳向け・ホーム3×3グリッド）
    -------------------------------------------------------------------------- */
 const MINI_GAMES_DATA = [
-  // 上段：0〜1歳向け
+  // 上段：さわる＆みる
   {
     id: 'bubbles',
     ageGroup: 0,
@@ -501,105 +418,106 @@ const MINI_GAMES_DATA = [
       </svg>`,
   },
 
-  // 中段：1〜2歳向け
+  // 中段：うごく＆おと
   {
-    id: 'rainbow_car',
+    id: 'bath_duck',
     ageGroup: 1,
-    title: 'ゆびで虹と車',
+    title: 'おふろでアヒル',
     /* TODO: 画像・音声差し替え用パス */
     iconPath: null,
     iconSvg: `
       <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <path d="M12 72 Q44 26 88 46" fill="none" stroke="#FF8FA3" stroke-width="10" stroke-linecap="round"/>
-        <path d="M12 78 Q44 32 88 52" fill="none" stroke="#FFD166" stroke-width="8" stroke-linecap="round"/>
-        <path d="M12 84 Q44 38 88 58" fill="none" stroke="#74C0FC" stroke-width="8" stroke-linecap="round"/>
-        <rect x="44" y="42" width="38" height="20" rx="8" fill="#FF6B6B"/>
-        <rect x="52" y="32" width="22" height="14" rx="5" fill="#FFE6EB"/>
-        <circle cx="52" cy="64" r="7" fill="#3D3A4B"/>
-        <circle cx="74" cy="64" r="7" fill="#3D3A4B"/>
+        <rect x="8" y="54" width="84" height="32" rx="14" fill="#9ADDFB"/>
+        <ellipse cx="50" cy="54" rx="22" ry="16" fill="#FFE066"/>
+        <circle cx="60" cy="36" r="13" fill="#FFE066"/>
+        <polygon points="71,34 83,38 71,42" fill="#FF8C42"/>
+        <circle cx="62" cy="33" r="2.6" fill="#433831"/>
+        <path d="M18 68 Q34 62 50 68 Q66 74 82 68" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round"/>
       </svg>`,
   },
   {
-    id: 'leaves_petals',
+    id: 'rolling_ball',
     ageGroup: 1,
-    title: 'おちばと花びら',
+    title: 'コロコロさかみち',
     /* TODO: 画像・音声差し替え用パス */
     iconPath: null,
     iconSvg: `
       <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <path d="M28 66 Q16 32 48 26 Q56 54 28 66 Z" fill="#FF9AA2"/>
-        <path d="M64 78 Q50 48 80 42 Q88 68 64 78 Z" fill="#F4A261"/>
-        <path d="M58 26 Q72 14 84 26 Q72 38 58 26 Z" fill="#FFB7C5"/>
-        <path d="M18 46 Q34 36 48 48" fill="none" stroke="#8CE0C4" stroke-width="4" stroke-linecap="round"/>
-        <path d="M30 82 Q52 72 72 82" fill="none" stroke="#8CE0C4" stroke-width="4" stroke-linecap="round"/>
+        <line x1="14" y1="36" x2="78" y2="54" stroke="#E8A87C" stroke-width="8" stroke-linecap="round"/>
+        <line x1="86" y1="68" x2="22" y2="84" stroke="#F4A261" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="38" cy="30" r="13" fill="#FF758F"/>
+        <circle cx="34" cy="26" r="4" fill="#FFFFFF" opacity="0.7"/>
+        <circle cx="64" cy="60" r="11" fill="#74C0FC"/>
       </svg>`,
   },
   {
-    id: 'encyclopedia',
+    id: 'trampoline',
     ageGroup: 1,
-    title: 'どうぶつ・のりもの',
+    title: 'トランポリン音階',
     /* TODO: 画像・音声差し替え用パス */
     iconPath: null,
     iconSvg: `
       <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <rect x="14" y="18" width="72" height="64" rx="14" fill="#FFF3DC" stroke="#F4A261" stroke-width="4"/>
-        <circle cx="38" cy="44" r="14" fill="#E6AE75"/>
-        <ellipse cx="26" cy="46" rx="5" ry="10" fill="#C68B59"/>
-        <ellipse cx="50" cy="46" rx="5" ry="10" fill="#C68B59"/>
-        <circle cx="34" cy="42" r="2.5" fill="#433831"/>
-        <circle cx="42" cy="42" r="2.5" fill="#433831"/>
-        <rect x="52" y="54" width="26" height="16" rx="6" fill="#FF595E"/>
-        <circle cx="58" cy="72" r="5" fill="#3D3A4B"/>
-        <circle cx="72" cy="72" r="5" fill="#3D3A4B"/>
+        <rect x="14" y="70" width="72" height="12" rx="6" fill="#FF8FA3"/>
+        <line x1="24" y1="82" x2="24" y2="90" stroke="#433831" stroke-width="4" stroke-linecap="round"/>
+        <line x1="76" y1="82" x2="76" y2="90" stroke="#433831" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="50" cy="44" r="16" fill="#FFE09E"/>
+        <polygon points="36,34 40,20 48,30" fill="#FFD27D"/>
+        <polygon points="64,34 60,20 52,30" fill="#FFD27D"/>
+        <circle cx="45" cy="42" r="2.2" fill="#433831"/><circle cx="55" cy="42" r="2.2" fill="#433831"/>
+        <circle cx="76" cy="22" r="5" fill="#74C0FC"/>
+        <path d="M81 22 L81 10 L88 12" fill="none" stroke="#74C0FC" stroke-width="3" stroke-linecap="round"/>
       </svg>`,
   },
 
-  // 下段：2〜3歳向け
+  // 下段：びっくり＆ひかり
   {
-    id: 'seesaw',
+    id: 'egg_hatch',
     ageGroup: 2,
-    title: 'どっちがおもい？',
+    title: 'タマゴがパカッ！',
     /* TODO: 画像・音声差し替え用パス */
     iconPath: null,
     iconSvg: `
       <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <polygon points="50,58 34,84 66,84" fill="#94A3B8"/>
-        <g transform="rotate(-14 50 58)">
-          <rect x="12" y="53" width="76" height="10" rx="5" fill="#F4A261"/>
-          <circle cx="24" cy="40" r="14" fill="#A6D5EE"/>
-          <circle cx="76" cy="46" r="7" fill="#FF758F"/>
+        <ellipse cx="50" cy="54" rx="26" ry="34" fill="#FFF1D0" stroke="#E8C284" stroke-width="3"/>
+        <path d="M27 52 L39 46 L49 56 L61 45 L73 54" fill="none" stroke="#8C6239" stroke-width="3.5" stroke-linejoin="round"/>
+        <circle cx="38" cy="36" r="4" fill="#FF9AA2"/>
+        <circle cx="62" cy="70" r="5" fill="#A5D8FF"/>
+      </svg>`,
+  },
+  {
+    id: 'day_night_switch',
+    ageGroup: 2,
+    title: 'おやすみスイッチ',
+    /* TODO: 画像・音声差し替え用パス */
+    iconPath: null,
+    iconSvg: `
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <path d="M50 10 A40 40 0 0 0 50 90 Z" fill="#74C0FC"/>
+        <path d="M50 10 A40 40 0 0 1 50 90 Z" fill="#1E2547"/>
+        <circle cx="32" cy="48" r="12" fill="#FFD43B"/>
+        <path d="M68 34 C58 34 52 44 54 54 C56 62 64 66 72 64 C64 60 62 46 68 34 Z" fill="#FFE66D"/>
+      </svg>`,
+  },
+  {
+    id: 'fireworks',
+    ageGroup: 2,
+    title: 'お空の花火',
+    /* TODO: 画像・音声差し替え用パス */
+    iconPath: null,
+    iconSvg: `
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <rect x="10" y="10" width="80" height="80" rx="20" fill="#151C3D"/>
+        <g stroke-linecap="round" stroke-width="3.5">
+          <line x1="50" y1="44" x2="50" y2="22" stroke="#FFD166"/>
+          <line x1="50" y1="44" x2="68" y2="28" stroke="#FF758F"/>
+          <line x1="50" y1="44" x2="72" y2="46" stroke="#74C0FC"/>
+          <line x1="50" y1="44" x2="64" y2="64" stroke="#69DB7C"/>
+          <line x1="50" y1="44" x2="36" y2="64" stroke="#B197FC"/>
+          <line x1="50" y1="44" x2="28" y2="46" stroke="#FF758F"/>
+          <line x1="50" y1="44" x2="32" y2="28" stroke="#FFD166"/>
         </g>
-      </svg>`,
-  },
-  {
-    id: 'race',
-    ageGroup: 2,
-    title: 'どっちがはやい？',
-    /* TODO: 画像・音声差し替え用パス */
-    iconPath: null,
-    iconSvg: `
-      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <rect x="12" y="24" width="76" height="54" rx="12" fill="#FFE6B3"/>
-        <line x1="16" y1="51" x2="84" y2="51" stroke="#E0A96D" stroke-width="3" stroke-dasharray="6 4"/>
-        <circle cx="68" cy="38" r="11" fill="#FFD166"/>
-        <path d="M18 38 L48 38" stroke="#FF7B54" stroke-width="4" stroke-linecap="round"/>
-        <path d="M26 65 C26 53 48 53 48 65 Z" fill="#52B788"/>
-      </svg>`,
-  },
-  {
-    id: 'puzzle',
-    ageGroup: 2,
-    title: 'シルエットパズル',
-    /* TODO: 画像・音声差し替え用パス */
-    iconPath: null,
-    iconSvg: `
-      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-        <rect x="14" y="16" width="32" height="32" rx="8" fill="#3D3A4B"/>
-        <path d="M30 22 L33 28 L40 29 L35 34 L36 41 L30 37 L24 41 L25 34 L20 29 L27 28 Z" fill="#FFFFFF" opacity="0.3"/>
-        <rect x="54" y="16" width="32" height="32" rx="8" fill="#FFD166"/>
-        <path d="M70 22 L73 28 L80 29 L75 34 L76 41 L70 37 L64 41 L65 34 L60 29 L67 28 Z" fill="#FFFFFF"/>
-        <rect x="34" y="54" width="32" height="32" rx="8" fill="#FF9AA2"/>
-        <circle cx="50" cy="70" r="9" fill="#FFFFFF"/>
+        <circle cx="50" cy="44" r="5" fill="#FFFFFF"/>
       </svg>`,
   },
 ];
@@ -609,7 +527,6 @@ const MINI_GAMES_DATA = [
    -------------------------------------------------------------------------- */
 const GAME_CONFIG = {
   bubbles: {
-    // ドレミファソラシド (C4〜C5)
     scaleNotes: [261.63, 293.66, 329.63, 349.23, 392.0, 440.0, 493.88, 523.25],
     palette: ['#FF9AA2', '#FFB7B2', '#FFDAC1', '#E2F0CB', '#B5EAD7', '#C7CEEA', '#A0E7E5'],
     /* TODO: 画像・音声差し替え用パス */
@@ -619,6 +536,7 @@ const GAME_CONFIG = {
 
   peekaboo: {
     /* TODO: 画像・音声差し替え用パス */
+    waitAudioPath: './audio/peekaboo_wait.mp3',
     animals: [
       {
         id: 'bear',
@@ -626,11 +544,11 @@ const GAME_CONFIG = {
         bgColor: '#FFF1E6',
         speechWait: 'いない いない…',
         speechOpen: 'ばあ！',
-        voiceOpen: 'いないいない、ばあ！',
+        voiceOpen: 'いないいない、ばあ！くまさんだよ',
         svgClosed: SVG_ILLUSTRATIONS.bearClosed,
         svgOpen: SVG_ILLUSTRATIONS.bearOpen,
         imagePath: null,
-        audioPath: null,
+        audioPath: './audio/peekaboo_bear.mp3',
       },
       {
         id: 'rabbit',
@@ -642,7 +560,7 @@ const GAME_CONFIG = {
         svgClosed: SVG_ILLUSTRATIONS.rabbitClosed,
         svgOpen: SVG_ILLUSTRATIONS.rabbitOpen,
         imagePath: null,
-        audioPath: null,
+        audioPath: './audio/peekaboo_rabbit.mp3',
       },
       {
         id: 'cat',
@@ -650,11 +568,11 @@ const GAME_CONFIG = {
         bgColor: '#FFF6DB',
         speechWait: 'いない いない…',
         speechOpen: 'ばあ！',
-        voiceOpen: 'いないいない、ばあ！にゃあ',
+        voiceOpen: 'いないいない、ばあ！ねこちゃん、にゃあ！',
         svgClosed: SVG_ILLUSTRATIONS.catClosed,
         svgOpen: SVG_ILLUSTRATIONS.catOpen,
         imagePath: null,
-        audioPath: null,
+        audioPath: './audio/peekaboo_cat.mp3',
       },
       {
         id: 'panda',
@@ -662,11 +580,11 @@ const GAME_CONFIG = {
         bgColor: '#EAF7F0',
         speechWait: 'いない いない…',
         speechOpen: 'ばあ！',
-        voiceOpen: 'いないいない、ばあ！',
+        voiceOpen: 'いないいない、ばあ！パンダさんだよ',
         svgClosed: SVG_ILLUSTRATIONS.pandaClosed,
         svgOpen: SVG_ILLUSTRATIONS.pandaOpen,
         imagePath: null,
-        audioPath: null,
+        audioPath: './audio/peekaboo_panda.mp3',
       },
       {
         id: 'frog',
@@ -674,17 +592,16 @@ const GAME_CONFIG = {
         bgColor: '#E7F9E9',
         speechWait: 'いない いない…',
         speechOpen: 'ばあ！',
-        voiceOpen: 'いないいない、ばあ！けろけろ',
+        voiceOpen: 'いないいない、ばあ！かえるさん、けろけろ！',
         svgClosed: SVG_ILLUSTRATIONS.frogClosed,
         svgOpen: SVG_ILLUSTRATIONS.frogOpen,
         imagePath: null,
-        audioPath: null,
+        audioPath: './audio/peekaboo_frog.mp3',
       },
     ],
   },
 
   kaleidoscope: {
-    // 優しいオルゴール和音（ペンタトニック）
     chords: [
       [523.25, 659.25, 783.99],
       [587.33, 698.46, 880.0],
@@ -697,187 +614,99 @@ const GAME_CONFIG = {
     audioPath: null,
   },
 
-  rainbowCar: {
-    rainbowColors: ['#FF6B6B', '#FFA94D', '#FFD43B', '#69DB7C', '#4DABF7', '#B197FC'],
+  bathDuck: {
+    maxDucks: 9,
+    duckColors: [
+      { body: '#FFE066', wing: '#FFD43B', beak: '#FF8C42' },
+      { body: '#FFF07C', wing: '#FFE066', beak: '#FF922B' },
+      { body: '#FFD95A', wing: '#FCC419', beak: '#FF7B54' },
+    ],
     /* TODO: 画像・音声差し替え用パス */
-    cars: [
-      {
-        id: 'red_car',
-        color: '#FF6B6B',
-        roofColor: '#FFE3E3',
-        imagePath: null,
-        audioPath: null,
-      },
-      {
-        id: 'yellow_bus',
-        color: '#FCC419',
-        roofColor: '#FFF3BF',
-        imagePath: null,
-        audioPath: null,
-      },
-      {
-        id: 'mint_car',
-        color: '#38D9A9',
-        roofColor: '#C3FAE8',
-        imagePath: null,
-        audioPath: null,
-      },
+    duckImagePath: null,
+    splashAudioPath: null,
+  },
+
+  rollingBall: {
+    ballColors: ['#FF758F', '#FFB703', '#4DABF7', '#52B788', '#B197FC', '#FF8C42'],
+    bounceNotes: [392.0, 440.0, 523.25, 587.33, 659.25, 783.99],
+    /* TODO: 画像・音声差し替え用パス */
+    ballImagePath: null,
+    rollAudioPath: null,
+  },
+
+  trampoline: {
+    // ドレミファソラシドと対応する8匹の動物
+    /* TODO: 画像・音声差し替え用パス */
+    animals: [
+      { id: 'usagi', name: 'ウサギ', note: 'ド', freq: 261.63, color: '#FFFFFF', earColor: '#FFB7C5', noteColor: '#FF6B6B', type: 'rabbit', imagePath: null, audioPath: null },
+      { id: 'kuma', name: 'クマ', note: 'レ', freq: 293.66, color: '#F2B88D', earColor: '#FFD3B6', noteColor: '#FFA94D', type: 'bear', imagePath: null, audioPath: null },
+      { id: 'neko', name: 'ネコ', note: 'ミ', freq: 329.63, color: '#FFE09E', earColor: '#FFA8B8', noteColor: '#FFD43B', type: 'cat', imagePath: null, audioPath: null },
+      { id: 'kaeru', name: 'カエル', note: 'ファ', freq: 349.23, color: '#8ED98C', earColor: '#DCF5C8', noteColor: '#69DB7C', type: 'frog', imagePath: null, audioPath: null },
+      { id: 'inu', name: 'イヌ', note: 'ソ', freq: 392.0, color: '#E6AE75', earColor: '#C68B59', noteColor: '#4DABF7', type: 'dog', imagePath: null, audioPath: null },
+      { id: 'panda', name: 'パンダ', note: 'ラ', freq: 440.0, color: '#F8F9FA', earColor: '#3D3A4B', noteColor: '#748FFC', type: 'panda', imagePath: null, audioPath: null },
+      { id: 'buta', name: 'ブタ', note: 'シ', freq: 493.88, color: '#FFC2D1', earColor: '#FF8FA3', noteColor: '#B197FC', type: 'pig', imagePath: null, audioPath: null },
+      { id: 'hiyoko', name: 'ヒヨコ', note: 'ド', freq: 523.25, color: '#FFE066', earColor: '#FF8C42', noteColor: '#FF85C0', type: 'chick', imagePath: null, audioPath: null },
     ],
   },
 
-  leavesPetals: {
-    chimeNotes: [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5],
+  eggHatch: {
+    eggThemes: [
+      { base: '#FFF3D6', spot: '#FFB7C5' },
+      { base: '#E9F8FF', spot: '#9BF6FF' },
+      { base: '#FDE8F2', spot: '#FFD166' },
+      { base: '#E9F9EC', spot: '#8CE0C4' },
+    ],
+    // 10種類の飛び出すサプライズ
     /* TODO: 画像・音声差し替え用パス */
-    types: [
-      { kind: 'petal', color: '#FFB7C5', accent: '#FF8FA3', size: 18, imagePath: null },
-      { kind: 'petal', color: '#FFD6E0', accent: '#FF9EBB', size: 15, imagePath: null },
-      { kind: 'leaf', color: '#F4A261', accent: '#E76F51', size: 22, imagePath: null },
-      { kind: 'leaf', color: '#E9C46A', accent: '#D4A33B', size: 20, imagePath: null },
-      { kind: 'leaf', color: '#95D5B2', accent: '#52B788', size: 19, imagePath: null },
+    surprises: [
+      { id: 'chick', label: 'ヒヨコ', speech: 'パカッ！ピヨピヨ、ヒヨコだよ！', svg: SVG_ILLUSTRATIONS.chick, imagePath: null, audioPath: './audio/egg_chick.mp3' },
+      { id: 'dinosaur', label: 'きょうりゅう', speech: 'パカッ！ガオー！きょうりゅうだよ！', svg: SVG_ILLUSTRATIONS.dinosaur, imagePath: null, audioPath: './audio/egg_dinosaur.mp3' },
+      { id: 'apple', label: 'リンゴ', speech: 'パカッ！あかい リンゴだよ！', svg: SVG_ILLUSTRATIONS.apple, imagePath: null, audioPath: './audio/egg_apple.mp3' },
+      { id: 'strawberry', label: 'イチゴ', speech: 'パカッ！あまい イチゴだよ！', svg: SVG_ILLUSTRATIONS.strawberry, imagePath: null, audioPath: './audio/egg_strawberry.mp3' },
+      { id: 'rabbit', label: 'ウサギ', speech: 'パカッ！ぴょんぴょん ウサギだよ！', svg: SVG_ILLUSTRATIONS.rabbitOpen, imagePath: null, audioPath: './audio/egg_rabbit.mp3' },
+      { id: 'penguin', label: 'ペンギン', speech: 'パカッ！よちよち ペンギンだよ！', svg: SVG_ILLUSTRATIONS.penguin, imagePath: null, audioPath: './audio/egg_penguin.mp3' },
+      { id: 'turtle', label: 'カメ', speech: 'パカッ！のんびり カメさんだよ！', svg: SVG_ILLUSTRATIONS.turtle, imagePath: null, audioPath: './audio/egg_turtle.mp3' },
+      { id: 'banana', label: 'バナナ', speech: 'パカッ！きいろい バナナだよ！', svg: SVG_ILLUSTRATIONS.banana, imagePath: null, audioPath: './audio/egg_banana.mp3' },
+      { id: 'pig', label: 'ブタ', speech: 'パカッ！ぶーぶー ブタさんだよ！', svg: SVG_ILLUSTRATIONS.pig, imagePath: null, audioPath: './audio/egg_pig.mp3' },
+      { id: 'rocket', label: 'ロケット', speech: 'パカッ！しゅっぱつ！ロケットだよ！', svg: SVG_ILLUSTRATIONS.rocket, imagePath: null, audioPath: './audio/egg_rocket.mp3' },
     ],
   },
 
-  encyclopedia: {
+  dayNight: {
+    // 昼と夜それぞれ4パターンずつ
     /* TODO: 画像・音声差し替え用パス */
-    items: [
-      {
-        id: 'dog',
-        name: 'イヌ',
-        soundText: 'ワンワン！',
-        speech: 'ワンワン！イヌだね',
-        fxType: 'dog',
-        svg: SVG_ILLUSTRATIONS.dog,
-        imagePath: null,
-        audioPath: null,
-      },
-      {
-        id: 'cat',
-        name: 'ネコ',
-        soundText: 'ニャーニャー！',
-        speech: 'ニャーニャー！ネコちゃんだよ',
-        fxType: 'cat',
-        svg: SVG_ILLUSTRATIONS.cat,
-        imagePath: null,
-        audioPath: null,
-      },
-      {
-        id: 'elephant',
-        name: 'ゾウ',
-        soundText: 'パオーン！',
-        speech: 'パオーン！ゾウさんだよ',
-        fxType: 'elephant',
-        svg: SVG_ILLUSTRATIONS.elephant,
-        imagePath: null,
-        audioPath: null,
-      },
-      {
-        id: 'police',
-        name: 'パトカー',
-        soundText: 'ピーポーピーポー！',
-        speech: 'ピーポーピーポー！パトカーだよ',
-        fxType: 'police',
-        svg: SVG_ILLUSTRATIONS.policeCar,
-        imagePath: null,
-        audioPath: null,
-      },
-      {
-        id: 'firetruck',
-        name: 'しょうぼうしゃ',
-        soundText: 'ウーカンカン！',
-        speech: 'ウーカンカン！しょうぼうしゃだよ',
-        fxType: 'firetruck',
-        svg: SVG_ILLUSTRATIONS.fireTruck,
-        imagePath: null,
-        audioPath: null,
-      },
-      {
-        id: 'train',
-        name: 'でんしゃ',
-        soundText: 'ガタンゴトン！',
-        speech: 'ガタンゴトン！でんしゃだよ',
-        fxType: 'train',
-        svg: SVG_ILLUSTRATIONS.train,
-        imagePath: null,
-        audioPath: null,
-      },
+    dayPatterns: [
+      { id: 'day_sun', label: 'あさ！おひさま ニコニコ', bg: 'linear-gradient(180deg, #4CC9F0 0%, #90E0EF 100%)', svg: SVG_ILLUSTRATIONS.daySunClouds, imagePath: null, audioPath: null },
+      { id: 'day_rainbow', label: 'おひる！きれいな にじ', bg: 'linear-gradient(180deg, #38BDF8 0%, #BAE6FD 100%)', svg: SVG_ILLUSTRATIONS.dayRainbow, imagePath: null, audioPath: null },
+      { id: 'day_flower', label: 'ちょうちょと おはなばたけ', bg: 'linear-gradient(180deg, #56CFE1 0%, #B8F2E6 100%)', svg: SVG_ILLUSTRATIONS.dayButterflies, imagePath: null, audioPath: null },
+      { id: 'day_balloon', label: 'あおぞらと ききゅう', bg: 'linear-gradient(180deg, #4895EF 0%, #A9DEF9 100%)', svg: SVG_ILLUSTRATIONS.dayBalloon, imagePath: null, audioPath: null },
+    ],
+    nightPatterns: [
+      { id: 'night_crescent', label: 'よる！キラキラ ほしぞら', bg: 'linear-gradient(180deg, #0D132B 0%, #1B2347 100%)', svg: SVG_ILLUSTRATIONS.nightCrescent, imagePath: null, audioPath: null },
+      { id: 'night_sleep', label: 'おやすみ おつきさま', bg: 'linear-gradient(180deg, #161B38 0%, #272F5C 100%)', svg: SVG_ILLUSTRATIONS.nightSleepMoon, imagePath: null, audioPath: null },
+      { id: 'night_shooting', label: 'ながれぼしの よる', bg: 'linear-gradient(180deg, #10102D 0%, #252054 100%)', svg: SVG_ILLUSTRATIONS.nightShootingStars, imagePath: null, audioPath: null },
+      { id: 'night_planet', label: 'おほしさま いっぱい', bg: 'linear-gradient(180deg, #0B1224 0%, #1D294D 100%)', svg: SVG_ILLUSTRATIONS.nightPlanet, imagePath: null, audioPath: null },
     ],
   },
 
-  seesaw: {
+  fireworks: {
+    shapes: ['star', 'heart', 'burst'],
+    palette: ['#FF758F', '#FFD166', '#74C0FC', '#69DB7C', '#B197FC', '#FF9F68', '#9BF6FF'],
     /* TODO: 画像・音声差し替え用パス */
-    pairs: [
-      {
-        id: 'elephant_ant',
-        heavy: { label: 'ゾウ', weight: 100, svg: SVG_ILLUSTRATIONS.elephant, imagePath: null },
-        light: { label: 'アリ', weight: 1, svg: SVG_ILLUSTRATIONS.ant, imagePath: null },
-      },
-      {
-        id: 'watermelon_strawberry',
-        heavy: { label: 'スイカ', weight: 60, svg: SVG_ILLUSTRATIONS.watermelon, imagePath: null },
-        light: { label: 'イチゴ', weight: 2, svg: SVG_ILLUSTRATIONS.strawberry, imagePath: null },
-      },
-      {
-        id: 'truck_balloon',
-        heavy: { label: 'トラック', weight: 120, svg: SVG_ILLUSTRATIONS.truck, imagePath: null },
-        light: { label: 'ふうせん', weight: 1, svg: SVG_ILLUSTRATIONS.balloon, imagePath: null },
-      },
-      {
-        id: 'whale_fish',
-        heavy: { label: 'クジラ', weight: 150, svg: SVG_ILLUSTRATIONS.whale, imagePath: null },
-        light: { label: 'さかな', weight: 3, svg: SVG_ILLUSTRATIONS.smallFish, imagePath: null },
-      },
-    ],
+    audioPath: null,
   },
 
-  race: {
+  continuousPlay: {
+    gameCount: 5,
+    durationPerGameMs: 120000, // 2分ずつ
+    holdToReturnMs: 2000,      // 2秒長押し
+    transitionMs: 380,
+    endTitle: 'あそんでくれてありがとう！',
+    endSpeech: 'あそんでくれてありがとう！',
+    endBearSvg: SVG_ILLUSTRATIONS.bearOpen,
     /* TODO: 画像・音声差し替え用パス */
-    pairs: [
-      {
-        id: 'cheetah_turtle',
-        fast: { label: 'チーター', durationMs: 1200, svg: SVG_ILLUSTRATIONS.cheetah, imagePath: null },
-        slow: { label: 'カメ', durationMs: 4600, svg: SVG_ILLUSTRATIONS.turtle, imagePath: null },
-      },
-      {
-        id: 'shinkansen_bicycle',
-        fast: { label: 'しんかんせん', durationMs: 1100, svg: SVG_ILLUSTRATIONS.shinkansen, imagePath: null },
-        slow: { label: 'じてんしゃ', durationMs: 3900, svg: SVG_ILLUSTRATIONS.bicycle, imagePath: null },
-      },
-      {
-        id: 'rocket_snail',
-        fast: { label: 'ロケット', durationMs: 950, svg: SVG_ILLUSTRATIONS.rocket, imagePath: null },
-        slow: { label: 'かたつむり', durationMs: 5000, svg: SVG_ILLUSTRATIONS.snail, imagePath: null },
-      },
-    ],
-  },
-
-  puzzle: {
-    /* TODO: 画像・音声差し替え用パス */
-    stages: [
-      {
-        id: 'shapes',
-        items: [
-          { id: 'star', label: 'ほし', ...PUZZLE_SHAPES.star, imagePath: null },
-          { id: 'heart', label: 'ハート', ...PUZZLE_SHAPES.heart, imagePath: null },
-          { id: 'moon', label: 'おつきさま', ...PUZZLE_SHAPES.moon, imagePath: null },
-        ],
-      },
-      {
-        id: 'fruits',
-        items: [
-          { id: 'apple', label: 'リンゴ', ...PUZZLE_SHAPES.apple, imagePath: null },
-          { id: 'banana', label: 'バナナ', ...PUZZLE_SHAPES.banana, imagePath: null },
-          { id: 'pineapple', label: 'パイナップル', ...PUZZLE_SHAPES.pineapple, imagePath: null },
-        ],
-      },
-      {
-        id: 'vehicles',
-        items: [
-          { id: 'car', label: 'くるま', ...PUZZLE_SHAPES.car, imagePath: null },
-          { id: 'boat', label: 'ふね', ...PUZZLE_SHAPES.boat, imagePath: null },
-          { id: 'plane', label: 'ひこうき', ...PUZZLE_SHAPES.plane, imagePath: null },
-        ],
-      },
-    ],
+    endBearImagePath: null,
+    endAudioPath: './audio/complete_thanks.mp3',
   },
 };
 
@@ -888,14 +717,14 @@ const StorageManager = {
   load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return structuredClone(APP_SETTINGS_DEFAULTS);
+      if (!raw) return { isMuted: APP_SETTINGS_DEFAULTS.isMuted, playCounts: {} };
       const parsed = JSON.parse(raw);
       return {
         isMuted: Boolean(parsed.isMuted),
         playCounts: parsed.playCounts && typeof parsed.playCounts === 'object' ? parsed.playCounts : {},
       };
     } catch {
-      return structuredClone(APP_SETTINGS_DEFAULTS);
+      return { isMuted: APP_SETTINGS_DEFAULTS.isMuted, playCounts: {} };
     }
   },
   save(state) {
@@ -910,11 +739,18 @@ const StorageManager = {
 let appState = StorageManager.load();
 
 /* ==========================================================================
-   3. オンメモリ Web Audio & Web Speech エンジン
+   3. オンメモリ Web Audio & Web Speech エンジン（リアル効果音合成対応）
    ========================================================================== */
 const AudioEngine = (() => {
   let ctx = null;
+  let noiseBuffer = null;
   let jaVoice = null;
+  let preloaded = false;
+  let activeBufferSource = null;
+  let activeHtmlAudio = null;
+  const rawBufferCache = new Map();
+  const decodedCache = new Map();
+  const pendingFetches = new Map();
 
   function ensureContext() {
     if (appState.isMuted) return null;
@@ -926,7 +762,73 @@ const AudioEngine = (() => {
     if (ctx.state === 'suspended') {
       ctx.resume().catch(() => {});
     }
+    if (!noiseBuffer && ctx) {
+      const len = ctx.sampleRate;
+      noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = noiseBuffer.getChannelData(0);
+      for (let i = 0; i < len; i += 1) {
+        data[i] = Math.random() * 2 - 1;
+      }
+    }
     return ctx;
+  }
+
+  async function loadVoiceArrayBuffer(url) {
+    if (!url) return null;
+    if (rawBufferCache.has(url)) return rawBufferCache.get(url);
+    if (pendingFetches.has(url)) return pendingFetches.get(url);
+    const task = fetch(url)
+      .then((res) => (res.ok ? res.arrayBuffer() : null))
+      .then((buf) => {
+        if (buf) rawBufferCache.set(url, buf);
+        pendingFetches.delete(url);
+        return buf;
+      })
+      .catch(() => {
+        pendingFetches.delete(url);
+        return null;
+      });
+    pendingFetches.set(url, task);
+    return task;
+  }
+
+  async function getDecodedVoiceBuffer(url) {
+    if (!url) return null;
+    if (decodedCache.has(url)) return decodedCache.get(url);
+    const audio = ensureContext();
+    if (!audio) return null;
+    const raw = await loadVoiceArrayBuffer(url);
+    if (!raw) return null;
+    try {
+      const decoded = await audio.decodeAudioData(raw.slice(0));
+      decodedCache.set(url, decoded);
+      return decoded;
+    } catch {
+      return null;
+    }
+  }
+
+  function collectVoiceUrls() {
+    const urls = new Set();
+    if (GAME_CONFIG.peekaboo.waitAudioPath) urls.add(GAME_CONFIG.peekaboo.waitAudioPath);
+    GAME_CONFIG.peekaboo.animals.forEach((a) => {
+      if (a.audioPath) urls.add(a.audioPath);
+    });
+    GAME_CONFIG.eggHatch.surprises.forEach((s) => {
+      if (s.audioPath) urls.add(s.audioPath);
+    });
+    if (GAME_CONFIG.continuousPlay.endAudioPath) urls.add(GAME_CONFIG.continuousPlay.endAudioPath);
+    return [...urls];
+  }
+
+  function preloadAllVoices() {
+    if (preloaded) return;
+    preloaded = true;
+    collectVoiceUrls().forEach((url) => {
+      loadVoiceArrayBuffer(url).then(() => {
+        if (ctx) getDecodedVoiceBuffer(url).catch(() => {});
+      });
+    });
   }
 
   function refreshVoices() {
@@ -951,7 +853,7 @@ const AudioEngine = (() => {
     osc.frequency.setValueAtTime(freq, now);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+    gain.gain.exponentialRampToValueAtTime(volume, now + 0.014);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(gain);
@@ -971,7 +873,7 @@ const AudioEngine = (() => {
     osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
 
     gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(volume, now + 0.02);
+    gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
     gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
     osc.connect(gain);
@@ -980,35 +882,139 @@ const AudioEngine = (() => {
     osc.stop(now + duration + 0.02);
   }
 
+  function playFilteredNoise({ filterType = 'bandpass', freq = 1000, Q = 1.2, duration = 0.16, volume = 0.2, delay = 0 }) {
+    const audio = ensureContext();
+    if (!audio || !noiseBuffer) return;
+    const now = audio.currentTime + delay;
+    const src = audio.createBufferSource();
+    src.buffer = noiseBuffer;
+
+    const filter = audio.createBiquadFilter();
+    filter.type = filterType;
+    filter.frequency.setValueAtTime(freq, now);
+    filter.Q.setValueAtTime(Q, now);
+
+    const gain = audio.createGain();
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(volume, now + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+    src.connect(filter);
+    filter.connect(gain);
+    gain.connect(audio.destination);
+    src.start(now);
+    src.stop(now + duration + 0.02);
+  }
+
+  function stopActiveVoice() {
+    if (activeBufferSource) {
+      try {
+        activeBufferSource.stop();
+      } catch {
+        // ignore
+      }
+      activeBufferSource = null;
+    }
+    if (activeHtmlAudio) {
+      try {
+        activeHtmlAudio.pause();
+        activeHtmlAudio.currentTime = 0;
+      } catch {
+        // ignore
+      }
+      activeHtmlAudio = null;
+    }
+    if ('speechSynthesis' in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  function speakFallback(text, { pitch = 1.18, rate = 0.96 } = {}) {
+    if (appState.isMuted || !text) return;
+    if (!('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ja-JP';
+      if (jaVoice) utter.voice = jaVoice;
+      utter.pitch = pitch;
+      utter.rate = rate;
+      utter.volume = 0.95;
+      window.speechSynthesis.speak(utter);
+    } catch {
+      // ignore
+    }
+  }
+
+  let voicePlaySeq = 0;
+
   return {
     unlock() {
       ensureContext();
+      preloadAllVoices();
     },
+
+    preloadAllVoices,
 
     stopSpeech() {
-      if ('speechSynthesis' in window) {
-        try {
-          window.speechSynthesis.cancel();
-        } catch {
-          // ignore
-        }
-      }
+      voicePlaySeq += 1;
+      stopActiveVoice();
     },
 
-    speak(text, { pitch = 1.15, rate = 0.96, interrupt = true } = {}) {
+    speak(text, { pitch = 1.18, rate = 0.96, interrupt = true } = {}) {
       if (appState.isMuted) return;
-      if (!('speechSynthesis' in window)) return;
+      if (interrupt) stopActiveVoice();
+      speakFallback(text, { pitch, rate });
+    },
+
+    async playVoice(audioPath, fallbackText, { pitch = 1.18, rate = 0.96, interrupt = true, delayMs = 0 } = {}) {
+      if (appState.isMuted) return;
+      const mySeq = ++voicePlaySeq;
+      if (interrupt) stopActiveVoice();
+
+      if (delayMs > 0) {
+        await new Promise((r) => setTimeout(r, delayMs));
+        if (appState.isMuted || mySeq !== voicePlaySeq) return;
+      }
+
+      if (!audioPath) {
+        speakFallback(fallbackText, { pitch, rate });
+        return;
+      }
+
+      const audio = ensureContext();
+      if (audio) {
+        const decoded = decodedCache.get(audioPath) || (await getDecodedVoiceBuffer(audioPath));
+        if (appState.isMuted || mySeq !== voicePlaySeq) return;
+        if (decoded) {
+          const src = audio.createBufferSource();
+          src.buffer = decoded;
+          const gain = audio.createGain();
+          gain.gain.value = 0.95;
+          src.connect(gain);
+          gain.connect(audio.destination);
+          src.onended = () => {
+            if (activeBufferSource === src) activeBufferSource = null;
+          };
+          activeBufferSource = src;
+          src.start(0);
+          return;
+        }
+      }
+
       try {
-        if (interrupt) window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
-        utter.lang = 'ja-JP';
-        if (jaVoice) utter.voice = jaVoice;
-        utter.pitch = pitch;
-        utter.rate = rate;
-        utter.volume = 0.95;
-        window.speechSynthesis.speak(utter);
+        const el = new Audio(audioPath);
+        el.volume = 0.95;
+        activeHtmlAudio = el;
+        await el.play();
       } catch {
-        // ignore speech failure on restricted platforms
+        if (mySeq === voicePlaySeq && !appState.isMuted) {
+          speakFallback(fallbackText, { pitch, rate });
+        }
       }
     },
 
@@ -1023,87 +1029,120 @@ const AudioEngine = (() => {
       });
     },
 
-    playWindBell(freq) {
-      playTone(freq, 0.5, 'sine', 0.13);
-      playTone(freq * 1.5, 0.35, 'sine', 0.06, 0.04);
-    },
-
     playPeekabooPop() {
       playGlide(392, 784, 0.16, 'sine', 0.22, 0);
       playTone(1046.5, 0.32, 'triangle', 0.16, 0.12);
     },
 
-    playCarHorn() {
-      playTone(440, 0.12, 'triangle', 0.18, 0);
-      playTone(554.37, 0.18, 'triangle', 0.18, 0.14);
+    // チャプン！リアルな水しぶき＆水滴共鳴音
+    playWaterSplash() {
+      playGlide(190, 640, 0.085, 'sine', 0.28, 0);
+      playGlide(290, 760, 0.07, 'sine', 0.14, 0.045);
+      playFilteredNoise({ filterType: 'bandpass', freq: 1150, Q: 1.3, duration: 0.18, volume: 0.24, delay: 0.005 });
     },
 
-    playHeavyThud() {
-      playGlide(120, 40, 0.38, 'sine', 0.42, 0);
-      playGlide(90, 34, 0.32, 'triangle', 0.25, 0);
+    playDuckSqueak() {
+      playGlide(920, 1240, 0.06, 'triangle', 0.14, 0);
+      playGlide(1240, 860, 0.07, 'triangle', 0.12, 0.055);
     },
 
-    playLightFloat() {
-      playGlide(440, 880, 0.28, 'sine', 0.16, 0);
-      playTone(1174.66, 0.25, 'sine', 0.12, 0.12);
+    // コロコロ転がるボールの音
+    playBallPop() {
+      playGlide(260, 560, 0.09, 'sine', 0.22, 0);
     },
 
-    playStartWhistle() {
-      playTone(880, 0.18, 'sine', 0.18, 0);
-      playTone(1174.66, 0.32, 'sine', 0.2, 0.2);
+    playBallRollTick(pitchFactor = 1) {
+      playTone(340 * pitchFactor, 0.045, 'triangle', 0.075, 0);
     },
 
-    playGoalFanfare() {
+    playBallBounce(freq) {
+      playTone(freq, 0.22, 'sine', 0.16, 0);
+      playTone(freq * 2, 0.12, 'triangle', 0.05, 0);
+    },
+
+    // トランポリンのジャンプ＆ハープ木琴音階
+    playTrampolineJump() {
+      playGlide(170, 330, 0.11, 'sine', 0.12, 0);
+    },
+
+    playHarpXylophone(freq) {
+      // 木琴アタック + ハープ余韻
+      playTone(freq * 2, 0.08, 'triangle', 0.11, 0);
+      playTone(freq, 0.58, 'sine', 0.24, 0);
+      playTone(freq * 1.5, 0.32, 'sine', 0.045, 0.02);
+    },
+
+    // タマゴの殻が割れるリアルなピキピキ・ビキビキ音
+    playEggCrack(stage = 1) {
+      const snaps = stage === 1 ? 4 : 7;
+      for (let i = 0; i < snaps; i += 1) {
+        const delay = i * (0.022 + Math.random() * 0.018);
+        playFilteredNoise({
+          filterType: 'highpass',
+          freq: 2600 + Math.random() * 2200,
+          Q: 1.5,
+          duration: 0.018,
+          volume: 0.24 + Math.random() * 0.1,
+          delay,
+        });
+        playGlide(2200 + Math.random() * 700, 950, 0.024, 'triangle', 0.12, delay);
+      }
+    },
+
+    playEggHatch() {
+      playFilteredNoise({ filterType: 'bandpass', freq: 2400, Q: 1.2, duration: 0.06, volume: 0.28, delay: 0 });
       const notes = [523.25, 659.25, 783.99, 1046.5];
-      notes.forEach((n, idx) => playTone(n, 0.28, 'triangle', 0.18, idx * 0.09));
+      notes.forEach((n, i) => playTone(n, 0.3, 'triangle', 0.18, 0.04 + i * 0.075));
     },
 
-    playPinPon() {
-      playTone(880, 0.22, 'sine', 0.22, 0);
-      playTone(1174.66, 0.42, 'sine', 0.24, 0.16);
+    // おやすみ電気スイッチ：パチッ + 鳥のさえずり / オルゴール
+    playLightSwitch() {
+      playFilteredNoise({ filterType: 'bandpass', freq: 2200, Q: 1.8, duration: 0.018, volume: 0.25, delay: 0 });
+      playGlide(180, 70, 0.03, 'triangle', 0.18, 0);
     },
 
-    playEncyclopediaFx(fxType) {
-      switch (fxType) {
-        case 'dog':
-          playGlide(340, 220, 0.12, 'triangle', 0.22, 0);
-          playGlide(370, 230, 0.14, 'triangle', 0.22, 0.16);
-          break;
-        case 'cat':
-          playGlide(560, 820, 0.16, 'sine', 0.18, 0);
-          playGlide(820, 480, 0.26, 'sine', 0.18, 0.16);
-          break;
-        case 'elephant':
-          playGlide(220, 460, 0.28, 'sawtooth', 0.1, 0);
-          playGlide(460, 320, 0.24, 'triangle', 0.15, 0.26);
-          break;
-        case 'police':
-          playTone(784, 0.22, 'sine', 0.18, 0);
-          playTone(622.25, 0.22, 'sine', 0.18, 0.22);
-          playTone(784, 0.22, 'sine', 0.18, 0.44);
-          break;
-        case 'firetruck':
-          playGlide(480, 680, 0.26, 'sine', 0.16, 0);
-          playTone(1046.5, 0.12, 'triangle', 0.2, 0.28);
-          playTone(1046.5, 0.16, 'triangle', 0.2, 0.42);
-          break;
-        case 'train':
-          playTone(587.33, 0.18, 'triangle', 0.18, 0);
-          playTone(440, 0.28, 'triangle', 0.18, 0.2);
-          break;
-        default:
-          playTone(660, 0.25, 'sine', 0.18, 0);
+    playBirdChirps() {
+      const chirps = [
+        [2100, 3100, 0.07, 0.06],
+        [2400, 3400, 0.07, 0.16],
+        [2900, 2100, 0.09, 0.28],
+        [2200, 3300, 0.08, 0.42],
+        [2600, 3500, 0.11, 0.54],
+      ];
+      chirps.forEach(([s, e, d, delay]) => {
+        playGlide(s, e, d, 'sine', 0.13, delay);
+      });
+    },
+
+    playLullabyOrgel() {
+      const lullaby = [783.99, 659.25, 783.99, 587.33, 523.25];
+      lullaby.forEach((f, i) => {
+        playTone(f, 0.72, 'sine', 0.14, 0.08 + i * 0.24);
+      });
+    },
+
+    // 打ち上げ花火：ヒューッ…ドン！パラパラ
+    playFireworkLaunch(riseSec = 0.7) {
+      playGlide(340, 1180, riseSec, 'sine', 0.1, 0);
+      playFilteredNoise({ filterType: 'bandpass', freq: 1400, Q: 2.2, duration: riseSec * 0.85, volume: 0.08, delay: 0 });
+    },
+
+    playFireworkBurst() {
+      playGlide(120, 32, 0.42, 'sine', 0.38, 0);
+      playFilteredNoise({ filterType: 'lowpass', freq: 480, Q: 0.9, duration: 0.38, volume: 0.32, delay: 0 });
+      for (let i = 0; i < 6; i += 1) {
+        playTone(1800 + Math.random() * 2000, 0.09, 'sine', 0.07, 0.14 + i * 0.055);
       }
     },
   };
 })();
 
 /* ==========================================================================
-   4. ミニゲーム実装モジュール（9本）
+   4. ミニゲーム実装モジュール（全9種：0〜1歳向け）
    ========================================================================== */
 
 // --------------------------------------------------------------------------
-// Game 1: どこでもシャボン玉＆音遊び (0〜1歳)
+// Game 1: どこでもシャボン玉＆音遊び
 // --------------------------------------------------------------------------
 function mountBubblesGame(stage) {
   stage.innerHTML = `
@@ -1167,7 +1206,6 @@ function mountBubblesGame(stage) {
     }
   }
 
-  // 初期シャボン玉をふわっと出す
   for (let i = 0; i < 5; i += 1) {
     particles.push({
       kind: 'bubble',
@@ -1183,7 +1221,6 @@ function mountBubblesGame(stage) {
     });
   }
 
-  // マルチタッチ対応: pointerdownは指ごとに発火
   const onPointerDown = (e) => {
     AudioEngine.unlock();
     const rect = canvas.getBoundingClientRect();
@@ -1217,7 +1254,7 @@ function mountBubblesGame(stage) {
       const p = particles[i];
       p.x += p.vx;
       p.y += p.vy;
-      p.vy -= 0.03; // ふわふわ上昇
+      p.vy -= 0.03;
       p.alpha -= p.decay;
       p.rot += 0.04;
 
@@ -1240,7 +1277,6 @@ function mountBubblesGame(stage) {
         ctx.lineWidth = 2.5;
         ctx.stroke();
 
-        // ハイライト
         ctx.fillStyle = 'rgba(255,255,255,0.7)';
         ctx.beginPath();
         ctx.ellipse(p.x - p.r * 0.34, p.y - p.r * 0.34, p.r * 0.26, p.r * 0.14, -Math.PI / 4, 0, Math.PI * 2);
@@ -1261,7 +1297,7 @@ function mountBubblesGame(stage) {
 }
 
 // --------------------------------------------------------------------------
-// Game 2: いないいないばあ！ (0〜1歳)
+// Game 2: いないいないばあ！
 // --------------------------------------------------------------------------
 function mountPeekabooGame(stage) {
   const animals = GAME_CONFIG.peekaboo.animals;
@@ -1299,13 +1335,21 @@ function mountPeekabooGame(stage) {
       isOpen = true;
       render();
       AudioEngine.playPeekabooPop();
-      AudioEngine.speak(animals[animalIdx].voiceOpen, { pitch: 1.25, rate: 0.95 });
+      AudioEngine.playVoice(animals[animalIdx].audioPath, animals[animalIdx].voiceOpen, {
+        pitch: 1.25,
+        rate: 0.95,
+        delayMs: 120,
+      });
     } else {
       isOpen = false;
       animalIdx = (animalIdx + 1) % animals.length;
       render();
       AudioEngine.playBell(523.25);
-      AudioEngine.speak('いないいない…', { pitch: 1.15, rate: 0.9 });
+      AudioEngine.playVoice(GAME_CONFIG.peekaboo.waitAudioPath, 'いないいない…', {
+        pitch: 1.15,
+        rate: 0.9,
+        delayMs: 80,
+      });
     }
   };
 
@@ -1318,7 +1362,7 @@ function mountPeekabooGame(stage) {
 }
 
 // --------------------------------------------------------------------------
-// Game 3: おととひかりの万華鏡 (0〜1歳)
+// Game 3: おととひかりの万華鏡
 // --------------------------------------------------------------------------
 function mountKaleidoscopeGame(stage) {
   stage.innerHTML = `
@@ -1476,29 +1520,28 @@ function mountKaleidoscopeGame(stage) {
 }
 
 // --------------------------------------------------------------------------
-// Game 4: ゆびでなぞって虹と車 (1〜2歳)
+// Game 4: おふろでアヒルちゃんプカプカ
 // --------------------------------------------------------------------------
-function mountRainbowCarGame(stage) {
+function mountBathDuckGame(stage) {
   stage.innerHTML = `
-    <div class="stage-rainbow">
-      <canvas class="rainbow-canvas"></canvas>
+    <div class="stage-bath">
+      <canvas class="bath-canvas"></canvas>
     </div>
   `;
 
-  const container = stage.querySelector('.stage-rainbow');
-  const canvas = stage.querySelector('.rainbow-canvas');
+  const container = stage.querySelector('.stage-bath');
+  const canvas = stage.querySelector('.bath-canvas');
   const ctx = canvas.getContext('2d');
 
   let width = 0;
   let height = 0;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let activePointerId = null;
-  let points = [];
-  let driving = false;
-  let carProgress = 0;
-  let carIndex = 0;
-  let lastDrawNote = 0;
-  const puffs = [];
+  let elapsed = 0;
+
+  const ducks = [];
+  const ripples = [];
+  const droplets = [];
+  const foamBubbles = [];
 
   function resize() {
     const rect = container.getBoundingClientRect();
@@ -1512,111 +1555,150 @@ function mountRainbowCarGame(stage) {
   resize();
   window.addEventListener('resize', resize);
 
-  const onDown = (e) => {
-    AudioEngine.unlock();
-    if (activePointerId !== null) return;
-    const rect = canvas.getBoundingClientRect();
-    activePointerId = e.pointerId;
-    driving = false;
-    carProgress = 0;
-    points = [{ x: e.clientX - rect.left, y: e.clientY - rect.top }];
-    AudioEngine.playBell(523.25);
-  };
-
-  const onMove = (e) => {
-    if (e.pointerId !== activePointerId) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const last = points[points.length - 1];
-    if (!last || Math.hypot(x - last.x, y - last.y) > 10) {
-      points.push({ x, y });
-      const now = performance.now();
-      if (now - lastDrawNote > 90) {
-        lastDrawNote = now;
-        const notes = GAME_CONFIG.bubbles.scaleNotes;
-        AudioEngine.playBell(notes[points.length % notes.length]);
-      }
-    }
-  };
-
-  const onUp = (e) => {
-    if (e.pointerId !== activePointerId) return;
-    activePointerId = null;
-    if (points.length < 3) {
-      // タップだけでも短い虹の坂を作って走る
-      const p0 = points[0] || { x: width * 0.25, y: height * 0.55 };
-      points = [];
-      for (let i = 0; i <= 18; i += 1) {
-        const t = i / 18;
-        points.push({
-          x: Math.max(40, Math.min(width - 40, p0.x - 100 + t * 200)),
-          y: p0.y - Math.sin(t * Math.PI) * 55,
-        });
-      }
-    }
-    driving = true;
-    carProgress = 0;
-    carIndex = (carIndex + 1) % GAME_CONFIG.rainbowCar.cars.length;
-    AudioEngine.playCarHorn();
-  };
-
-  canvas.addEventListener('pointerdown', onDown);
-  canvas.addEventListener('pointermove', onMove);
-  canvas.addEventListener('pointerup', onUp);
-  canvas.addEventListener('pointercancel', onUp);
-
-  function drawRainbowPath() {
-    if (points.length < 2) return;
-    const colors = GAME_CONFIG.rainbowCar.rainbowColors;
-    const stripeWidth = 8;
-    const totalOffset = ((colors.length - 1) * stripeWidth) / 2;
-
-    colors.forEach((col, cIdx) => {
-      ctx.save();
-      ctx.strokeStyle = col;
-      ctx.lineWidth = stripeWidth + 1;
-      ctx.lineCap = 'round';
-      ctx.lineJoin = 'round';
-      ctx.beginPath();
-      const offsetY = cIdx * stripeWidth - totalOffset;
-      ctx.moveTo(points[0].x, points[0].y + offsetY);
-      for (let i = 1; i < points.length; i += 1) {
-        ctx.lineTo(points[i].x, points[i].y + offsetY);
-      }
-      ctx.stroke();
-      ctx.restore();
+  // お風呂のふわふわ泡
+  for (let i = 0; i < 16; i += 1) {
+    foamBubbles.push({
+      x: Math.random() * (width || 400),
+      y: Math.random() * (height || 700),
+      r: 8 + Math.random() * 14,
+      vy: -0.3 - Math.random() * 0.4,
+      phase: Math.random() * Math.PI * 2,
     });
   }
 
-  function drawCuteCar(x, y, angle, car) {
+  function addRipple(x, y, maxR = 95) {
+    ripples.push({ x, y, r: 10, maxR, alpha: 0.8 });
+    ripples.push({ x, y, r: 4, maxR: maxR * 0.68, alpha: 0.65 });
+  }
+
+  function addSplash(x, y) {
+    for (let i = 0; i < 12; i += 1) {
+      const angle = -Math.PI + Math.random() * Math.PI;
+      const speed = 2.4 + Math.random() * 4.2;
+      droplets.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 1.5,
+        r: 4 + Math.random() * 5,
+        alpha: 0.95,
+      });
+    }
+  }
+
+  function spawnDuck(x, y) {
+    const theme = GAME_CONFIG.bathDuck.duckColors[ducks.length % GAME_CONFIG.bathDuck.duckColors.length];
+    if (ducks.length >= GAME_CONFIG.bathDuck.maxDucks) {
+      ducks.shift();
+    }
+    ducks.push({
+      x,
+      y,
+      baseY: y,
+      vx: (Math.random() - 0.5) * 0.55,
+      scale: 0,
+      vyPop: -4.5,
+      offsetY: 22,
+      phase: Math.random() * Math.PI * 2,
+      dir: Math.random() > 0.5 ? 1 : -1,
+      theme,
+    });
+  }
+
+  // 最初の1羽を中央に浮かべておく
+  spawnDuck((width || 360) * 0.5, (height || 640) * 0.52);
+
+  const onDown = (e) => {
+    AudioEngine.unlock();
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+
+    // 既存のアヒルをタップしたらピョコンと跳ねて鳴く
+    let hitDuck = null;
+    for (let i = ducks.length - 1; i >= 0; i -= 1) {
+      if (Math.hypot(ducks[i].x - x, ducks[i].y - y) < 52) {
+        hitDuck = ducks[i];
+        break;
+      }
+    }
+
+    addRipple(x, y, 110);
+    addSplash(x, y);
+    AudioEngine.playWaterSplash();
+
+    if (hitDuck) {
+      hitDuck.vyPop = -6.5;
+      hitDuck.vx = (Math.random() - 0.5) * 1.6;
+      AudioEngine.playDuckSqueak();
+    } else {
+      spawnDuck(x, y);
+    }
+  };
+  canvas.addEventListener('pointerdown', onDown);
+
+  function drawDuck(d) {
+    const bobY = Math.sin(elapsed * 0.05 + d.phase) * 5;
+    const tilt = Math.sin(elapsed * 0.045 + d.phase) * 0.12;
+    const s = d.scale;
+
     ctx.save();
-    ctx.translate(x, y - 22);
-    ctx.rotate(angle);
+    ctx.translate(d.x, d.y + bobY + d.offsetY);
+    ctx.scale(d.dir * s, s);
+    ctx.rotate(tilt);
 
-    // 車体
-    ctx.fillStyle = car.color;
+    // 水面の白い波輪
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+    ctx.lineWidth = 3;
     ctx.beginPath();
-    ctx.roundRect(-34, -14, 68, 28, 12);
+    ctx.ellipse(0, 20, 34, 9, 0, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // 体
+    ctx.fillStyle = d.theme.body;
+    ctx.beginPath();
+    ctx.ellipse(0, 8, 30, 20, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // キャビン
-    ctx.fillStyle = car.roofColor;
+    // しっぽ
     ctx.beginPath();
-    ctx.roundRect(-20, -28, 40, 18, 8);
+    ctx.moveTo(-24, 2);
+    ctx.lineTo(-37, -10);
+    ctx.lineTo(-18, -4);
+    ctx.closePath();
     ctx.fill();
 
-    // タイヤ
-    ctx.fillStyle = '#3D3A4B';
+    // 羽
+    ctx.fillStyle = d.theme.wing;
     ctx.beginPath();
-    ctx.arc(-18, 15, 9, 0, Math.PI * 2);
-    ctx.arc(18, 15, 9, 0, Math.PI * 2);
+    ctx.ellipse(-4, 9, 14, 9, -0.2, 0, Math.PI * 2);
     ctx.fill();
 
+    // 頭
+    ctx.fillStyle = d.theme.body;
+    ctx.beginPath();
+    ctx.arc(14, -14, 17, 0, Math.PI * 2);
+    ctx.fill();
+
+    // くちばし
+    ctx.fillStyle = d.theme.beak;
+    ctx.beginPath();
+    ctx.ellipse(30, -12, 10, 5.5, 0.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 目とほっぺ
+    ctx.fillStyle = '#433831';
+    ctx.beginPath();
+    ctx.arc(19, -18, 3.2, 0, Math.PI * 2);
+    ctx.fill();
     ctx.fillStyle = '#FFFFFF';
     ctx.beginPath();
-    ctx.arc(-18, 15, 3.5, 0, Math.PI * 2);
-    ctx.arc(18, 15, 3.5, 0, Math.PI * 2);
+    ctx.arc(18, -19, 1.1, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = 'rgba(255, 135, 135, 0.55)';
+    ctx.beginPath();
+    ctx.ellipse(14, -10, 5, 3, 0, 0, Math.PI * 2);
     ctx.fill();
 
     ctx.restore();
@@ -1624,64 +1706,94 @@ function mountRainbowCarGame(stage) {
 
   let rafId = 0;
   function loop() {
+    elapsed += 1;
     ctx.clearRect(0, 0, width, height);
 
-    // やわらかい雲の背景装飾
-    ctx.fillStyle = 'rgba(255,255,255,0.65)';
-    ctx.beginPath();
-    ctx.arc(width * 0.2, height * 0.2, 34, 0, Math.PI * 2);
-    ctx.arc(width * 0.24, height * 0.18, 40, 0, Math.PI * 2);
-    ctx.arc(width * 0.29, height * 0.21, 30, 0, Math.PI * 2);
-    ctx.fill();
+    // ゆらゆら水面の光の筋
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.28)';
+    ctx.lineWidth = 4;
+    for (let row = 0; row < 4; row += 1) {
+      const yBase = height * (0.22 + row * 0.22);
+      ctx.beginPath();
+      for (let x = 0; x <= width; x += 28) {
+        const wy = yBase + Math.sin(x * 0.02 + elapsed * 0.03 + row) * 6;
+        if (x === 0) ctx.moveTo(x, wy);
+        else ctx.lineTo(x, wy);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
 
-    ctx.beginPath();
-    ctx.arc(width * 0.72, height * 0.16, 30, 0, Math.PI * 2);
-    ctx.arc(width * 0.77, height * 0.14, 38, 0, Math.PI * 2);
-    ctx.arc(width * 0.82, height * 0.17, 28, 0, Math.PI * 2);
-    ctx.fill();
+    // 背景の泡
+    for (const fb of foamBubbles) {
+      fb.y += fb.vy;
+      fb.x += Math.sin(elapsed * 0.02 + fb.phase) * 0.25;
+      if (fb.y < -20) {
+        fb.y = height + 20;
+        fb.x = Math.random() * width;
+      }
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.38)';
+      ctx.beginPath();
+      ctx.arc(fb.x, fb.y, fb.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
-    drawRainbowPath();
-
-    for (let i = puffs.length - 1; i >= 0; i -= 1) {
-      const pf = puffs[i];
-      pf.y -= 0.7;
-      pf.r += 0.35;
-      pf.alpha -= 0.025;
-      if (pf.alpha <= 0) {
-        puffs.splice(i, 1);
+    // 波紋
+    for (let i = ripples.length - 1; i >= 0; i -= 1) {
+      const rp = ripples[i];
+      rp.r += 2.2;
+      rp.alpha -= 0.016;
+      if (rp.alpha <= 0 || rp.r > rp.maxR) {
+        ripples.splice(i, 1);
         continue;
       }
       ctx.save();
-      ctx.globalAlpha = pf.alpha;
-      ctx.fillStyle = '#FFFFFF';
+      ctx.globalAlpha = rp.alpha;
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(pf.x, pf.y, pf.r, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.ellipse(rp.x, rp.y + 12, rp.r, rp.r * 0.45, 0, 0, Math.PI * 2);
+      ctx.stroke();
       ctx.restore();
     }
 
-    if (driving && points.length >= 2) {
-      const speed = Math.max(0.18, points.length / 85);
-      carProgress += speed;
-      const idx = Math.floor(carProgress);
-      if (idx >= points.length - 1) {
-        const endPt = points[points.length - 1];
-        drawCuteCar(endPt.x, endPt.y, 0, GAME_CONFIG.rainbowCar.cars[carIndex]);
-      } else {
-        const frac = carProgress - idx;
-        const p1 = points[idx];
-        const p2 = points[idx + 1];
-        const cx = p1.x + (p2.x - p1.x) * frac;
-        const cy = p1.y + (p2.y - p1.y) * frac;
-        let angle = Math.atan2(p2.y - p1.y, p2.x - p1.x);
-        if (Math.abs(angle) > Math.PI / 2) {
-          angle = angle > 0 ? angle - Math.PI : angle + Math.PI;
-        }
-        if (Math.random() < 0.35) {
-          puffs.push({ x: cx, y: cy - 10, r: 6, alpha: 0.75 });
-        }
-        drawCuteCar(cx, cy, angle * 0.55, GAME_CONFIG.rainbowCar.cars[carIndex]);
+    // アヒルちゃん更新・描画
+    ducks.sort((a, b) => a.y - b.y);
+    for (const d of ducks) {
+      d.scale += (1 - d.scale) * 0.16;
+      d.x += d.vx;
+      d.vx *= 0.992;
+      if (d.x < 46) { d.x = 46; d.vx = Math.abs(d.vx) + 0.3; d.dir = 1; }
+      if (d.x > width - 46) { d.x = width - 46; d.vx = -(Math.abs(d.vx) + 0.3); d.dir = -1; }
+
+      d.offsetY += d.vyPop;
+      d.vyPop += 0.42;
+      if (d.offsetY > 0) {
+        d.offsetY = 0;
+        d.vyPop = 0;
       }
+      drawDuck(d);
+    }
+
+    // 水しぶき
+    for (let i = droplets.length - 1; i >= 0; i -= 1) {
+      const dr = droplets[i];
+      dr.x += dr.vx;
+      dr.y += dr.vy;
+      dr.vy += 0.28;
+      dr.alpha -= 0.024;
+      if (dr.alpha <= 0) {
+        droplets.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = dr.alpha;
+      ctx.fillStyle = '#FFFFFF';
+      ctx.beginPath();
+      ctx.arc(dr.x, dr.y, dr.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
     }
 
     rafId = requestAnimationFrame(loop);
@@ -1692,33 +1804,244 @@ function mountRainbowCarGame(stage) {
     cancelAnimationFrame(rafId);
     window.removeEventListener('resize', resize);
     canvas.removeEventListener('pointerdown', onDown);
-    canvas.removeEventListener('pointermove', onMove);
-    canvas.removeEventListener('pointerup', onUp);
-    canvas.removeEventListener('pointercancel', onUp);
   };
 }
 
 // --------------------------------------------------------------------------
-// Game 5: 落ち葉と花びらひらひら (1〜2歳)
+// Game 5: コロコロ転がるボールの坂道
 // --------------------------------------------------------------------------
-function mountLeavesPetalsGame(stage) {
+function mountRollingBallGame(stage) {
   stage.innerHTML = `
-    <div class="stage-leaves">
-      <canvas class="leaves-canvas"></canvas>
+    <div class="stage-rolling">
+      <canvas class="rolling-canvas"></canvas>
     </div>
   `;
 
-  const container = stage.querySelector('.stage-leaves');
-  const canvas = stage.querySelector('.leaves-canvas');
+  const container = stage.querySelector('.stage-rolling');
+  const canvas = stage.querySelector('.rolling-canvas');
   const ctx = canvas.getContext('2d');
 
   let width = 0;
   let height = 0;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let lastChimeTime = 0;
-  const pointers = new Map();
-  const trails = [];
-  const items = [];
+  let ramps = [];
+  const balls = [];
+  let bounceNoteIdx = 0;
+
+  function buildRamps() {
+    const padX = Math.max(24, width * 0.08);
+    const usableW = width - padX * 2;
+    ramps = [
+      { x1: padX, y1: height * 0.24, x2: padX + usableW * 0.86, y2: height * 0.34, color: '#F4A261' },
+      { x1: width - padX, y1: height * 0.45, x2: padX + usableW * 0.14, y2: height * 0.56, color: '#E9C46A' },
+      { x1: padX, y1: height * 0.67, x2: padX + usableW * 0.86, y2: height * 0.78, color: '#8CE0C4' },
+      { x1: width - padX, y1: height * 0.87, x2: padX, y2: height * 0.94, color: '#A5D8FF' },
+    ];
+  }
+
+  function resize() {
+    const rect = container.getBoundingClientRect();
+    width = rect.width;
+    height = rect.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(width * dpr));
+    canvas.height = Math.max(1, Math.floor(height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildRamps();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function spawnBall(x, y) {
+    const colors = GAME_CONFIG.rollingBall.ballColors;
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    if (balls.length >= 16) balls.shift();
+    balls.push({
+      x,
+      y,
+      vx: (Math.random() - 0.5) * 1.4,
+      vy: 0,
+      r: Math.max(18, Math.min(26, width * 0.055)),
+      angle: 0,
+      color,
+      rollTimer: 0,
+      lastRamp: -1,
+    });
+    AudioEngine.playBallPop();
+  }
+
+  // 初期ボールを1つ転がす
+  spawnBall((width || 360) * 0.25, (height || 640) * 0.14);
+
+  const onDown = (e) => {
+    AudioEngine.unlock();
+    const rect = canvas.getBoundingClientRect();
+    spawnBall(e.clientX - rect.left, e.clientY - rect.top);
+  };
+  canvas.addEventListener('pointerdown', onDown);
+
+  let rafId = 0;
+  function loop() {
+    ctx.clearRect(0, 0, width, height);
+
+    // スロープ描画
+    ramps.forEach((rp) => {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(0,0,0,0.08)';
+      ctx.lineWidth = 18;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(rp.x1, rp.y1 + 5);
+      ctx.lineTo(rp.x2, rp.y2 + 5);
+      ctx.stroke();
+
+      ctx.strokeStyle = rp.color;
+      ctx.lineWidth = 16;
+      ctx.beginPath();
+      ctx.moveTo(rp.x1, rp.y1);
+      ctx.lineTo(rp.x2, rp.y2);
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // ボール物理＆描画
+    for (let i = balls.length - 1; i >= 0; i -= 1) {
+      const b = balls[i];
+      b.vy += 0.34;
+      b.x += b.vx;
+      b.y += b.vy;
+
+      // 壁バウンド
+      if (b.x < b.r) { b.x = b.r; b.vx = Math.abs(b.vx) * 0.7; }
+      if (b.x > width - b.r) { b.x = width - b.r; b.vx = -Math.abs(b.vx) * 0.7; }
+
+      // 各スロープとの当たり判定
+      let onRamp = false;
+      ramps.forEach((rp, rIdx) => {
+        const dx = rp.x2 - rp.x1;
+        const dy = rp.y2 - rp.y1;
+        const lenSq = dx * dx + dy * dy;
+        if (lenSq === 0) return;
+        const t = Math.max(0, Math.min(1, ((b.x - rp.x1) * dx + (b.y - rp.y1) * dy) / lenSq));
+        const closestX = rp.x1 + t * dx;
+        const closestY = rp.y1 + t * dy;
+        const distX = b.x - closestX;
+        const distY = b.y - closestY;
+        const dist = Math.hypot(distX, distY);
+        const minDist = b.r + 8;
+
+        if (dist < minDist && dist > 0.001) {
+          const nx = distX / dist;
+          const ny = distY / dist;
+          // 上側からの接触
+          if (ny < 0.35) {
+            b.x = closestX + nx * minDist;
+            b.y = closestY + ny * minDist;
+
+            const dot = b.vx * nx + b.vy * ny;
+            if (dot < 0) {
+              if (b.lastRamp !== rIdx && Math.abs(dot) > 1.5) {
+                b.lastRamp = rIdx;
+                const notes = GAME_CONFIG.rollingBall.bounceNotes;
+                AudioEngine.playBallBounce(notes[bounceNoteIdx % notes.length]);
+                bounceNoteIdx += 1;
+              }
+              b.vx -= (1.32) * dot * nx;
+              b.vy -= (1.32) * dot * ny;
+            }
+            // 斜面方向の転がり加速
+            const slopeLen = Math.hypot(dx, dy);
+            const tx = dx / slopeLen;
+            const ty = dy / slopeLen;
+            b.vx += tx * 0.24;
+            b.vy += ty * 0.24;
+            b.vx *= 0.992;
+            onRamp = true;
+          }
+        }
+      });
+
+      b.angle += b.vx / b.r;
+
+      if (onRamp && Math.abs(b.vx) > 1.1) {
+        b.rollTimer += Math.abs(b.vx);
+        if (b.rollTimer > 28) {
+          b.rollTimer = 0;
+          AudioEngine.playBallRollTick(0.85 + Math.random() * 0.45);
+        }
+      }
+
+      if (b.y > height + b.r * 2) {
+        balls.splice(i, 1);
+        continue;
+      }
+
+      // カラフルなボール描画
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.rotate(b.angle);
+
+      ctx.fillStyle = b.color;
+      ctx.beginPath();
+      ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 回転がわかる星・帯模様
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)';
+      ctx.beginPath();
+      ctx.arc(0, -b.r * 0.42, b.r * 0.26, 0, Math.PI * 2);
+      ctx.arc(0, b.r * 0.42, b.r * 0.26, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.strokeStyle = 'rgba(67, 56, 49, 0.14)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    rafId = requestAnimationFrame(loop);
+  }
+  rafId = requestAnimationFrame(loop);
+
+  return () => {
+    cancelAnimationFrame(rafId);
+    window.removeEventListener('resize', resize);
+    canvas.removeEventListener('pointerdown', onDown);
+  };
+}
+
+// --------------------------------------------------------------------------
+// Game 6: ぴょんぴょん音階トランポリン (8匹の動物×ドレミファソラシド)
+// --------------------------------------------------------------------------
+function mountTrampolineGame(stage) {
+  stage.innerHTML = `
+    <div class="stage-trampoline">
+      <canvas class="trampoline-canvas"></canvas>
+    </div>
+  `;
+
+  const container = stage.querySelector('.stage-trampoline');
+  const canvas = stage.querySelector('.trampoline-canvas');
+  const ctx = canvas.getContext('2d');
+
+  let width = 0;
+  let height = 0;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+  const animals = GAME_CONFIG.trampoline.animals.map((a, idx) => ({
+    ...a,
+    idx,
+    jumpY: 0,
+    vy: 0,
+    netDip: 0,
+    notePulse: 0,
+    hitNote: false,
+  }));
+  const stars = [];
+  const activePointers = new Map();
 
   function resize() {
     const rect = container.getBoundingClientRect();
@@ -1732,91 +2055,123 @@ function mountLeavesPetalsGame(stage) {
   resize();
   window.addEventListener('resize', resize);
 
-  const types = GAME_CONFIG.leavesPetals.types;
-  for (let i = 0; i < 28; i += 1) {
-    const t = types[i % types.length];
-    items.push({
-      ...t,
-      x: Math.random() * (width || 400),
-      y: Math.random() * (height || 640),
-      vx: (Math.random() - 0.5) * 0.6,
-      vy: 0.4 + Math.random() * 0.8,
-      rot: Math.random() * Math.PI * 2,
-      vRot: (Math.random() - 0.5) * 0.04,
-      swayPhase: Math.random() * Math.PI * 2,
-    });
+  function triggerAnimalJump(idx) {
+    const a = animals[idx];
+    if (!a) return;
+    const trampY = height * 0.78;
+    const noteY = height * (0.36 - idx * 0.022);
+    const targetDelta = trampY - noteY;
+    // 音符にちょうど届く初速
+    a.vy = -Math.sqrt(2 * 0.58 * targetDelta);
+    a.netDip = 18;
+    a.hitNote = false;
+    AudioEngine.playTrampolineJump();
   }
 
-  function applyWind(x, y, dx, dy) {
-    trails.push({ x, y, r: 16, alpha: 0.55 });
-    let blew = false;
-    for (const item of items) {
-      const dist = Math.hypot(item.x - x, item.y - y);
-      if (dist < 135) {
-        const force = (135 - dist) / 135;
-        item.vx += (dx * 0.16 + (item.x - x) * 0.03) * force;
-        item.vy += (dy * 0.16 - 2.6) * force;
-        item.vRot += (Math.random() - 0.5) * 0.25 * force;
-        blew = true;
-      }
-    }
-    const now = performance.now();
-    if (blew && now - lastChimeTime > 140) {
-      lastChimeTime = now;
-      const notes = GAME_CONFIG.leavesPetals.chimeNotes;
-      AudioEngine.playWindBell(notes[Math.floor(Math.random() * notes.length)]);
-    }
+  function laneFromX(x) {
+    const pad = 12;
+    const usable = Math.max(1, width - pad * 2);
+    return Math.max(0, Math.min(7, Math.floor(((x - pad) / usable) * 8)));
   }
 
   const onDown = (e) => {
     AudioEngine.unlock();
     const rect = canvas.getBoundingClientRect();
     const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    pointers.set(e.pointerId, { x, y });
-    applyWind(x, y, 0, -10);
+    const lane = laneFromX(x);
+    activePointers.set(e.pointerId, lane);
+    triggerAnimalJump(lane);
   };
 
   const onMove = (e) => {
-    if (!pointers.has(e.pointerId)) return;
+    if (!activePointers.has(e.pointerId)) return;
     const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    const prev = pointers.get(e.pointerId);
-    applyWind(x, y, x - prev.x, y - prev.y);
-    pointers.set(e.pointerId, { x, y });
+    const lane = laneFromX(e.clientX - rect.left);
+    if (activePointers.get(e.pointerId) !== lane) {
+      activePointers.set(e.pointerId, lane);
+      triggerAnimalJump(lane);
+    }
   };
 
-  const onUp = (e) => pointers.delete(e.pointerId);
+  const onUp = (e) => activePointers.delete(e.pointerId);
 
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
   canvas.addEventListener('pointerup', onUp);
   canvas.addEventListener('pointercancel', onUp);
 
-  function drawParticle(item) {
+  function drawAnimalFace(cx, cy, r, a) {
     ctx.save();
-    ctx.translate(item.x, item.y);
-    ctx.rotate(item.rot);
-    ctx.fillStyle = item.color;
+    ctx.translate(cx, cy);
 
-    if (item.kind === 'petal') {
+    // 耳
+    ctx.fillStyle = a.earColor;
+    if (a.type === 'rabbit') {
       ctx.beginPath();
-      ctx.moveTo(0, -item.size);
-      ctx.quadraticCurveTo(item.size, -item.size * 0.2, 0, item.size * 0.9);
-      ctx.quadraticCurveTo(-item.size, -item.size * 0.2, 0, -item.size);
+      ctx.ellipse(-r * 0.42, -r * 1.15, r * 0.25, r * 0.65, -0.15, 0, Math.PI * 2);
+      ctx.ellipse(r * 0.42, -r * 1.15, r * 0.25, r * 0.65, 0.15, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (a.type === 'cat' || a.type === 'pig') {
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.85, -r * 0.4);
+      ctx.lineTo(-r * 0.65, -r * 1.15);
+      ctx.lineTo(-r * 0.15, -r * 0.8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(r * 0.85, -r * 0.4);
+      ctx.lineTo(r * 0.65, -r * 1.15);
+      ctx.lineTo(r * 0.15, -r * 0.8);
+      ctx.closePath();
       ctx.fill();
     } else {
       ctx.beginPath();
-      ctx.ellipse(0, 0, item.size * 0.65, item.size, 0, 0, Math.PI * 2);
+      ctx.arc(-r * 0.68, -r * 0.72, r * 0.36, 0, Math.PI * 2);
+      ctx.arc(r * 0.68, -r * 0.72, r * 0.36, 0, Math.PI * 2);
       ctx.fill();
-      ctx.strokeStyle = item.accent;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, -item.size * 0.75);
-      ctx.lineTo(0, item.size * 0.85);
-      ctx.stroke();
     }
+
+    // 顔ベース
+    ctx.fillStyle = a.color;
+    ctx.beginPath();
+    ctx.arc(0, 0, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(67,56,49,0.14)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // パンダ目の周り
+    if (a.type === 'panda') {
+      ctx.fillStyle = '#3D3A4B';
+      ctx.beginPath();
+      ctx.ellipse(-r * 0.35, -r * 0.08, r * 0.24, r * 0.3, 0.2, 0, Math.PI * 2);
+      ctx.ellipse(r * 0.35, -r * 0.08, r * 0.24, r * 0.3, -0.2, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 目
+    ctx.fillStyle = a.type === 'panda' ? '#FFFFFF' : '#433831';
+    ctx.beginPath();
+    ctx.arc(-r * 0.34, -r * 0.1, r * 0.11, 0, Math.PI * 2);
+    ctx.arc(r * 0.34, -r * 0.1, r * 0.11, 0, Math.PI * 2);
+    ctx.fill();
+
+    // くちばし・鼻
+    if (a.type === 'chick') {
+      ctx.fillStyle = '#FF8C42';
+      ctx.beginPath();
+      ctx.moveTo(-r * 0.2, r * 0.1);
+      ctx.lineTo(r * 0.2, r * 0.1);
+      ctx.lineTo(0, r * 0.35);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.fillStyle = a.type === 'pig' ? '#FF8FA3' : '#5D4037';
+      ctx.beginPath();
+      ctx.ellipse(0, r * 0.16, r * 0.22, r * 0.14, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
     ctx.restore();
   }
 
@@ -1824,44 +2179,118 @@ function mountLeavesPetalsGame(stage) {
   function loop() {
     ctx.clearRect(0, 0, width, height);
 
-    for (let i = trails.length - 1; i >= 0; i -= 1) {
-      const tr = trails[i];
-      tr.r += 1.6;
-      tr.alpha -= 0.025;
-      if (tr.alpha <= 0) {
-        trails.splice(i, 1);
+    const pad = 12;
+    const laneW = (width - pad * 2) / 8;
+    const trampY = height * 0.78;
+    const animalR = Math.max(15, Math.min(26, laneW * 0.36));
+
+    // 下のトランポリン描画
+    ctx.save();
+    ctx.fillStyle = '#FF9F68';
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') {
+      ctx.roundRect(pad, trampY + 12, width - pad * 2, 18, 9);
+    } else {
+      ctx.rect(pad, trampY + 12, width - pad * 2, 18);
+    }
+    ctx.fill();
+    ctx.fillStyle = '#5D4037';
+    ctx.fillRect(pad + 14, trampY + 30, 10, 26);
+    ctx.fillRect(width - pad - 24, trampY + 30, 10, 26);
+    ctx.restore();
+
+    // 各レーンのトランポリンネット・音符・動物
+    for (let i = 0; i < 8; i += 1) {
+      const a = animals[i];
+      const cx = pad + laneW * (i + 0.5);
+      const noteY = height * (0.36 - i * 0.022);
+
+      // ジャンプ物理
+      if (a.jumpY !== 0 || a.vy !== 0) {
+        a.jumpY += a.vy;
+        a.vy += 0.58;
+        const animalY = trampY - animalR + a.jumpY;
+        if (!a.hitNote && animalY <= noteY + animalR + 12) {
+          a.hitNote = true;
+          a.notePulse = 1;
+          AudioEngine.playHarpXylophone(a.freq);
+          for (let s = 0; s < 6; s += 1) {
+            const ang = (Math.PI * 2 * s) / 6;
+            stars.push({
+              x: cx,
+              y: noteY,
+              vx: Math.cos(ang) * 2.4,
+              vy: Math.sin(ang) * 2.4,
+              r: 5,
+              color: a.noteColor,
+              alpha: 1,
+            });
+          }
+        }
+        if (a.jumpY >= 0) {
+          a.jumpY = 0;
+          a.vy = 0;
+          a.netDip = 10;
+        }
+      }
+      a.netDip *= 0.82;
+      a.notePulse *= 0.88;
+
+      // 弾力のあるトランポリンシート
+      ctx.save();
+      ctx.strokeStyle = a.noteColor;
+      ctx.lineWidth = 6;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(cx - laneW * 0.44, trampY + 12);
+      ctx.quadraticCurveTo(cx, trampY + 12 + a.netDip, cx + laneW * 0.44, trampY + 12);
+      ctx.stroke();
+      ctx.restore();
+
+      // 空中の音符
+      const nScale = 1 + a.notePulse * 0.45;
+      ctx.save();
+      ctx.translate(cx, noteY);
+      ctx.scale(nScale, nScale);
+      ctx.fillStyle = a.noteColor;
+      ctx.beginPath();
+      ctx.arc(-4, 6, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = a.noteColor;
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(3, 6);
+      ctx.lineTo(3, -16);
+      ctx.lineTo(13, -12);
+      ctx.stroke();
+      ctx.fillStyle = '#433831';
+      ctx.font = 'bold 12px "Zen Maru Gothic", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(a.note, 0, 28);
+      ctx.restore();
+
+      // 動物描画
+      drawAnimalFace(cx, trampY - animalR + a.jumpY + a.netDip * 0.65, animalR, a);
+    }
+
+    // 音符ヒットのキラキラ星
+    for (let i = stars.length - 1; i >= 0; i -= 1) {
+      const st = stars[i];
+      st.x += st.vx;
+      st.y += st.vy;
+      st.alpha -= 0.032;
+      if (st.alpha <= 0) {
+        stars.splice(i, 1);
         continue;
       }
       ctx.save();
-      ctx.globalAlpha = tr.alpha;
-      ctx.strokeStyle = '#FFFFFF';
-      ctx.lineWidth = 4;
+      ctx.globalAlpha = st.alpha;
+      ctx.fillStyle = st.color;
       ctx.beginPath();
-      ctx.arc(tr.x, tr.y, tr.r, 0, Math.PI * 2);
-      ctx.stroke();
+      ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+      ctx.fill();
       ctx.restore();
-    }
-
-    for (const item of items) {
-      item.swayPhase += 0.03;
-      item.vx *= 0.97;
-      item.vy = item.vy * 0.96 + 0.045;
-      if (item.vy > 1.5) item.vy = 1.5;
-
-      item.x += item.vx + Math.sin(item.swayPhase) * 0.55;
-      item.y += item.vy;
-      item.rot += item.vRot;
-      item.vRot *= 0.96;
-
-      if (item.y > height + 30) {
-        item.y = -25;
-        item.x = Math.random() * width;
-      }
-      if (item.y < -40) item.y = height + 20;
-      if (item.x < -30) item.x = width + 25;
-      if (item.x > width + 30) item.x = -25;
-
-      drawParticle(item);
     }
 
     rafId = requestAnimationFrame(loop);
@@ -1879,334 +2308,35 @@ function mountLeavesPetalsGame(stage) {
 }
 
 // --------------------------------------------------------------------------
-// Game 6: どうぶつ・のりもの図鑑タッチ (1〜2歳)
+// Game 7: タマゴがパカッ！なにがでるかな？ (3回タップで10種ランダム)
 // --------------------------------------------------------------------------
-function mountEncyclopediaGame(stage) {
-  const items = GAME_CONFIG.encyclopedia.items;
-  stage.innerHTML = `
-    <div class="stage-encyclopedia">
-      <div class="encyclopedia-grid">
-        ${items
-          .map(
-            (item) => `
-          <button type="button" class="encyclopedia-card" data-item-id="${item.id}">
-            <div class="encyclopedia-svg">${item.svg}</div>
-            <div class="encyclopedia-name">${item.name}</div>
-            <div class="encyclopedia-sound-text"></div>
-          </button>
-        `
-          )
-          .join('')}
-      </div>
-    </div>
-  `;
+function mountEggHatchGame(stage) {
+  const surprises = GAME_CONFIG.eggHatch.surprises;
+  const themes = GAME_CONFIG.eggHatch.eggThemes;
 
-  const cardTimers = new Map();
-  const cards = stage.querySelectorAll('.encyclopedia-card');
-
-  const onCardTap = (e) => {
-    AudioEngine.unlock();
-    const card = e.currentTarget;
-    const itemId = card.dataset.itemId;
-    const item = items.find((x) => x.id === itemId);
-    if (!item) return;
-
-    card.classList.add('is-speaking');
-    const soundEl = card.querySelector('.encyclopedia-sound-text');
-    soundEl.textContent = item.soundText;
-
-    clearTimeout(cardTimers.get(itemId));
-    cardTimers.set(
-      itemId,
-      setTimeout(() => {
-        card.classList.remove('is-speaking');
-        soundEl.textContent = '';
-      }, 1500)
-    );
-
-    AudioEngine.playEncyclopediaFx(item.fxType);
-    AudioEngine.speak(item.speech, { pitch: 1.2, rate: 0.96 });
-  };
-
-  cards.forEach((c) => c.addEventListener('pointerdown', onCardTap));
-
-  return () => {
-    cards.forEach((c) => c.removeEventListener('pointerdown', onCardTap));
-    cardTimers.forEach((t) => clearTimeout(t));
-    AudioEngine.stopSpeech();
-  };
-}
-
-// --------------------------------------------------------------------------
-// Game 7: どっちがおもい？シーソー遊び (2〜3歳)
-// --------------------------------------------------------------------------
-function mountSeesawGame(stage) {
-  const pairs = GAME_CONFIG.seesaw.pairs;
-  let pairIndex = 0;
-  let leftPlaced = false;
-  let rightPlaced = false;
-  let swapSides = false;
-
-  stage.innerHTML = `
-    <div class="stage-seesaw">
-      <div class="seesaw-banner">どっちが おもいかな？</div>
-      <div class="seesaw-arena">
-        <div class="seesaw-plank-wrap" id="seesaw-plank-wrap">
-          <div class="seesaw-plank"></div>
-          <div class="seesaw-seat seesaw-seat--left" id="seat-left"></div>
-          <div class="seesaw-seat seesaw-seat--right" id="seat-right"></div>
-        </div>
-        <svg class="seesaw-fulcrum" viewBox="0 0 80 70" xmlns="http://www.w3.org/2000/svg">
-          <polygon points="40,6 76,66 4,66" fill="#94A3B8" stroke="#64748B" stroke-width="4" stroke-linejoin="round"/>
-          <circle cx="40" cy="18" r="6" fill="#FFFFFF"/>
-        </svg>
-      </div>
-      <div class="seesaw-tray">
-        <button type="button" class="big-action-btn" id="seesaw-next-btn" hidden>つぎの ペア！</button>
-      </div>
-    </div>
-  `;
-
-  const banner = stage.querySelector('.seesaw-banner');
-  const plankWrap = stage.querySelector('#seesaw-plank-wrap');
-  const seatLeft = stage.querySelector('#seat-left');
-  const seatRight = stage.querySelector('#seat-right');
-  const nextBtn = stage.querySelector('#seesaw-next-btn');
-
-  function getCurrentSides() {
-    const pair = pairs[pairIndex];
-    return swapSides
-      ? { left: pair.light, right: pair.heavy }
-      : { left: pair.heavy, right: pair.light };
-  }
-
-  function renderPair() {
-    leftPlaced = false;
-    rightPlaced = false;
-    nextBtn.hidden = true;
-    banner.textContent = 'タップして のせてみよう！';
-    plankWrap.style.transform = 'translateX(-50%) rotate(0deg)';
-
-    const { left, right } = getCurrentSides();
-    seatLeft.innerHTML = `
-      <button type="button" class="seesaw-item-btn" data-side="left">
-        ${left.svg}
-        <span class="seesaw-item-label">${left.label}</span>
-      </button>
-    `;
-    seatRight.innerHTML = `
-      <button type="button" class="seesaw-item-btn" data-side="right">
-        ${right.svg}
-        <span class="seesaw-item-label">${right.label}</span>
-      </button>
-    `;
-
-    // 初期状態は少し浮いてタップを誘う
-    seatLeft.style.transform = 'translateY(-16px) scale(0.95)';
-    seatRight.style.transform = 'translateY(-16px) scale(0.95)';
-
-    seatLeft.querySelector('button').addEventListener('pointerdown', () => handlePlace('left'));
-    seatRight.querySelector('button').addEventListener('pointerdown', () => handlePlace('right'));
-  }
-
-  function handlePlace(side) {
-    AudioEngine.unlock();
-    const { left, right } = getCurrentSides();
-    if (side === 'left' && !leftPlaced) {
-      leftPlaced = true;
-      seatLeft.style.transform = 'translateY(0) scale(1)';
-      AudioEngine.playBell(440);
-      AudioEngine.speak(left.label, { pitch: 1.15 });
-    } else if (side === 'right' && !rightPlaced) {
-      rightPlaced = true;
-      seatRight.style.transform = 'translateY(0) scale(1)';
-      AudioEngine.playBell(523.25);
-      AudioEngine.speak(right.label, { pitch: 1.15 });
-    } else {
-      return;
-    }
-
-    if (leftPlaced && !rightPlaced) {
-      plankWrap.style.transform = 'translateX(-50%) rotate(-7deg)';
-    } else if (!leftPlaced && rightPlaced) {
-      plankWrap.style.transform = 'translateX(-50%) rotate(7deg)';
-    } else if (leftPlaced && rightPlaced) {
-      const leftHeavier = left.weight > right.weight;
-      const heavyItem = leftHeavier ? left : right;
-      const angle = leftHeavier ? -17 : 17;
-
-      setTimeout(() => {
-        plankWrap.style.transform = `translateX(-50%) rotate(${angle}deg)`;
-        AudioEngine.playHeavyThud();
-        setTimeout(() => AudioEngine.playLightFloat(), 240);
-        banner.textContent = `${heavyItem.label} が おもいね！`;
-        AudioEngine.speak(`ズシン！${heavyItem.label}のほうが おもいね！`, { pitch: 1.1 });
-        nextBtn.hidden = false;
-      }, 220);
-    }
-  }
-
-  const onNext = () => {
-    AudioEngine.unlock();
-    pairIndex = (pairIndex + 1) % pairs.length;
-    swapSides = Math.random() > 0.45;
-    AudioEngine.playBell(659.25);
-    renderPair();
-  };
-
-  nextBtn.addEventListener('pointerdown', onNext);
-  renderPair();
-
-  return () => {
-    nextBtn.removeEventListener('pointerdown', onNext);
-    AudioEngine.stopSpeech();
-  };
-}
-
-// --------------------------------------------------------------------------
-// Game 8: どっちがはやい？かけっこ競争 (2〜3歳)
-// --------------------------------------------------------------------------
-function mountRaceGame(stage) {
-  const pairs = GAME_CONFIG.race.pairs;
-  let pairIndex = 0;
-  let topIsFast = true;
-  let racing = false;
-  let finished = false;
-  let rafId = 0;
-
-  stage.innerHTML = `
-    <div class="stage-race">
-      <div class="race-status" id="race-status">どっちが はやいかな？</div>
-      <div class="race-track" id="race-track">
-        <div class="race-finish-line"></div>
-        <div class="race-lane"><div class="race-racer" id="racer-top"></div></div>
-        <div class="race-lane"><div class="race-racer" id="racer-bottom"></div></div>
-      </div>
-      <div>
-        <button type="button" class="big-action-btn" id="race-action-btn">スタート！</button>
-      </div>
-    </div>
-  `;
-
-  const statusEl = stage.querySelector('#race-status');
-  const trackEl = stage.querySelector('#race-track');
-  const racerTop = stage.querySelector('#racer-top');
-  const racerBottom = stage.querySelector('#racer-bottom');
-  const actionBtn = stage.querySelector('#race-action-btn');
-
-  function setupPair() {
-    racing = false;
-    finished = false;
-    cancelAnimationFrame(rafId);
-    const pair = pairs[pairIndex];
-    const topData = topIsFast ? pair.fast : pair.slow;
-    const bottomData = topIsFast ? pair.slow : pair.fast;
-
-    racerTop.innerHTML = `${topData.svg}<span class="race-racer-name">${topData.label}</span>`;
-    racerBottom.innerHTML = `${bottomData.svg}<span class="race-racer-name">${bottomData.label}</span>`;
-    racerTop.style.transform = 'translateX(0px)';
-    racerBottom.style.transform = 'translateX(0px)';
-    statusEl.textContent = 'どっちが はやいかな？';
-    actionBtn.textContent = 'よーい、ドン！';
-    actionBtn.hidden = false;
-  }
-
-  function startRace() {
-    if (racing || finished) return;
-    AudioEngine.unlock();
-    racing = true;
-    actionBtn.hidden = true;
-    statusEl.textContent = 'がんばれ！がんばれ！';
-    AudioEngine.playStartWhistle();
-    AudioEngine.speak('よーい、ドン！', { pitch: 1.25 });
-
-    const pair = pairs[pairIndex];
-    const topData = topIsFast ? pair.fast : pair.slow;
-    const bottomData = topIsFast ? pair.slow : pair.fast;
-
-    const maxDist = Math.max(160, trackEl.clientWidth - racerTop.clientWidth - 52);
-    const startTime = performance.now();
-    let winnerAnnounced = false;
-
-    function tick(now) {
-      const elapsed = now - startTime;
-      const pTop = Math.min(1, elapsed / topData.durationMs);
-      const pBottom = Math.min(1, elapsed / bottomData.durationMs);
-
-      const bounceTop = pTop < 1 ? Math.sin(elapsed * 0.025) * 4 : 0;
-      const bounceBottom = pBottom < 1 ? Math.sin(elapsed * 0.015) * 3 : 0;
-
-      racerTop.style.transform = `translate(${pTop * maxDist}px, ${bounceTop}px)`;
-      racerBottom.style.transform = `translate(${pBottom * maxDist}px, ${bounceBottom}px)`;
-
-      if (!winnerAnnounced && (pTop >= 1 || pBottom >= 1)) {
-        winnerAnnounced = true;
-        AudioEngine.playGoalFanfare();
-        statusEl.textContent = `${pair.fast.label} が はやい！`;
-        AudioEngine.speak(`${pair.fast.label}が はやいね！`, { pitch: 1.2 });
-      }
-
-      if (pTop >= 1 && pBottom >= 1) {
-        racing = false;
-        finished = true;
-        actionBtn.textContent = 'つぎの きょうそう！';
-        actionBtn.hidden = false;
-        return;
-      }
-      rafId = requestAnimationFrame(tick);
-    }
-    rafId = requestAnimationFrame(tick);
-  }
-
-  const onAction = () => {
-    if (finished) {
-      AudioEngine.unlock();
-      pairIndex = (pairIndex + 1) % pairs.length;
-      topIsFast = Math.random() > 0.5;
-      setupPair();
-      AudioEngine.playBell(587.33);
-    } else {
-      startRace();
-    }
-  };
-
-  actionBtn.addEventListener('pointerdown', onAction);
-  trackEl.addEventListener('pointerdown', startRace);
-  setupPair();
-
-  return () => {
-    cancelAnimationFrame(rafId);
-    actionBtn.removeEventListener('pointerdown', onAction);
-    trackEl.removeEventListener('pointerdown', startRace);
-    AudioEngine.stopSpeech();
-  };
-}
-
-// --------------------------------------------------------------------------
-// Game 9: シルエット型はめパズル (2〜3歳)
-// --------------------------------------------------------------------------
-function mountPuzzleGame(stage) {
-  const stages = GAME_CONFIG.puzzle.stages;
-  let stageIndex = 0;
-  let solvedCount = 0;
+  let taps = 0; // 0 -> 1 -> 2 -> 3 (hatched)
+  let themeIdx = 0;
+  let currentSurprise = surprises[0];
+  let lastSurpriseId = null;
+  let lockUntil = 0;
   const confetti = [];
   let confettiRaf = 0;
 
   stage.innerHTML = `
-    <div class="stage-puzzle">
-      <div class="puzzle-title" id="puzzle-title">おなじ かたち に はめてね！</div>
-      <div class="puzzle-slots-row" id="puzzle-slots"></div>
-      <div class="puzzle-pieces-row" id="puzzle-pieces"></div>
-      <button type="button" class="big-action-btn" id="puzzle-next-btn" hidden>つぎの パズル！</button>
-      <canvas class="confetti-canvas" id="confetti-canvas"></canvas>
+    <div class="stage-egg" id="egg-stage">
+      <div class="egg-arena" id="egg-arena">
+        <div class="egg-svg-wrap" id="egg-svg-wrap"></div>
+      </div>
+      <div class="egg-caption" id="egg-caption">タマゴを タップしてね！</div>
+      <canvas class="confetti-canvas" id="egg-confetti"></canvas>
     </div>
   `;
 
-  const titleEl = stage.querySelector('#puzzle-title');
-  const slotsRow = stage.querySelector('#puzzle-slots');
-  const piecesRow = stage.querySelector('#puzzle-pieces');
-  const nextBtn = stage.querySelector('#puzzle-next-btn');
-  const confettiCanvas = stage.querySelector('#confetti-canvas');
+  const eggStage = stage.querySelector('#egg-stage');
+  const arena = stage.querySelector('#egg-arena');
+  const svgWrap = stage.querySelector('#egg-svg-wrap');
+  const caption = stage.querySelector('#egg-caption');
+  const confettiCanvas = stage.querySelector('#egg-confetti');
   const cctx = confettiCanvas.getContext('2d');
 
   function resizeConfetti() {
@@ -2216,17 +2346,19 @@ function mountPuzzleGame(stage) {
   resizeConfetti();
   window.addEventListener('resize', resizeConfetti);
 
-  function spawnConfetti(cx, cy, count = 26) {
+  function spawnConfetti() {
     const colors = ['#FF6B6B', '#FFD166', '#6BCB9B', '#4DABF7', '#B197FC', '#FF9AA2'];
-    for (let i = 0; i < count; i += 1) {
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight * 0.45;
+    for (let i = 0; i < 42; i += 1) {
       const a = Math.random() * Math.PI * 2;
-      const sp = 3 + Math.random() * 6;
+      const sp = 3 + Math.random() * 8;
       confetti.push({
         x: cx,
         y: cy,
         vx: Math.cos(a) * sp,
-        vy: Math.sin(a) * sp - 4,
-        w: 8 + Math.random() * 6,
+        vy: Math.sin(a) * sp - 4.5,
+        w: 8 + Math.random() * 7,
         h: 5 + Math.random() * 5,
         rot: Math.random() * Math.PI,
         vRot: (Math.random() - 0.5) * 0.25,
@@ -2244,7 +2376,7 @@ function mountPuzzleGame(stage) {
       p.y += p.vy;
       p.vy += 0.22;
       p.rot += p.vRot;
-      p.alpha -= 0.014;
+      p.alpha -= 0.013;
       if (p.alpha <= 0) {
         confetti.splice(i, 1);
         continue;
@@ -2261,175 +2393,383 @@ function mountPuzzleGame(stage) {
   }
   confettiRaf = requestAnimationFrame(loopConfetti);
 
-  function shuffle(arr) {
-    const copy = [...arr];
-    for (let i = copy.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [copy[i], copy[j]] = [copy[j], copy[i]];
-    }
-    return copy;
+  function renderEggSvg(crackStage) {
+    const theme = themes[themeIdx];
+    const crack1 =
+      crackStage >= 1
+        ? `<path d="M100 58 L88 84 L106 104 L92 126" fill="none" stroke="#7F5539" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`
+        : '';
+    const crack2 =
+      crackStage >= 2
+        ? `<path d="M44 128 L68 118 L86 134 L112 114 L132 130 L156 120" fill="none" stroke="#7F5539" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+           <path d="M126 74 L112 94 L128 110" fill="none" stroke="#7F5539" stroke-width="4.5" stroke-linecap="round"/>`
+        : '';
+
+    return `
+      <svg viewBox="0 0 200 220" xmlns="http://www.w3.org/2000/svg">
+        <!-- わらのお皿 -->
+        <ellipse cx="100" cy="186" rx="76" ry="18" fill="#E9C46A" stroke="#D4A33B" stroke-width="4"/>
+        <!-- タマゴ -->
+        <path d="M100 22 C144 22 164 88 164 134 C164 170 138 192 100 192 C62 192 36 170 36 134 C36 88 56 22 100 22 Z" fill="${theme.base}" stroke="#E0C394" stroke-width="5"/>
+        <circle cx="72" cy="76" r="10" fill="${theme.spot}" opacity="0.75"/>
+        <circle cx="132" cy="96" r="13" fill="${theme.spot}" opacity="0.75"/>
+        <circle cx="68" cy="146" r="12" fill="${theme.spot}" opacity="0.75"/>
+        <circle cx="128" cy="158" r="9" fill="${theme.spot}" opacity="0.75"/>
+        ${crack1}
+        ${crack2}
+      </svg>
+    `;
   }
 
-  let activeDrag = null;
-
-  function loadStage() {
-    solvedCount = 0;
-    nextBtn.hidden = true;
-    titleEl.textContent = 'おなじ かたち に はめてね！';
-    const current = stages[stageIndex];
-
-    slotsRow.innerHTML = current.items
-      .map(
-        (item) => `
-      <div class="puzzle-slot" data-slot-id="${item.id}">
-        <div class="puzzle-silhouette">${item.silhouetteSvg}</div>
-      </div>
-    `
-      )
-      .join('');
-
-    const shuffled = shuffle(current.items);
-    piecesRow.innerHTML = shuffled
-      .map(
-        (item) => `
-      <div class="puzzle-piece-home">
-        <div class="puzzle-piece" data-piece-id="${item.id}">
-          ${item.colorSvg}
-        </div>
-      </div>
-    `
-      )
-      .join('');
-
-    piecesRow.querySelectorAll('.puzzle-piece').forEach((pieceEl) => {
-      pieceEl.addEventListener('pointerdown', (e) => {
-        if (pieceEl.dataset.locked === '1' || activeDrag) return;
-        AudioEngine.unlock();
-        e.preventDefault();
-        pieceEl.setPointerCapture(e.pointerId);
-
-        const rect = pieceEl.getBoundingClientRect();
-        activeDrag = {
-          pointerId: e.pointerId,
-          el: pieceEl,
-          pieceId: pieceEl.dataset.pieceId,
-          offsetX: e.clientX - rect.left,
-          offsetY: e.clientY - rect.top,
-          width: rect.width,
-          height: rect.height,
-        };
-
-        pieceEl.classList.remove('is-returning');
-        pieceEl.classList.add('is-dragging');
-        pieceEl.style.width = `${rect.width}px`;
-        pieceEl.style.height = `${rect.height}px`;
-        pieceEl.style.left = `${rect.left}px`;
-        pieceEl.style.top = `${rect.top}px`;
-        AudioEngine.playBell(523.25);
-      });
-    });
+  function pickRandomSurprise() {
+    const candidates = surprises.filter((s) => s.id !== lastSurpriseId);
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)] || surprises[0];
+    lastSurpriseId = chosen.id;
+    return chosen;
   }
 
-  const onDocMove = (e) => {
-    if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
-    const x = e.clientX - activeDrag.offsetX;
-    const y = e.clientY - activeDrag.offsetY;
-    activeDrag.el.style.left = `${x}px`;
-    activeDrag.el.style.top = `${y}px`;
+  function render() {
+    arena.classList.remove('is-wobble', 'is-hatch');
+    void arena.offsetWidth;
 
-    const pieceCx = x + activeDrag.width / 2;
-    const pieceCy = y + activeDrag.height / 2;
-
-    slotsRow.querySelectorAll('.puzzle-slot').forEach((slotEl) => {
-      const sr = slotEl.getBoundingClientRect();
-      const scx = sr.left + sr.width / 2;
-      const scy = sr.top + sr.height / 2;
-      const near = Math.hypot(pieceCx - scx, pieceCy - scy) < Math.max(72, sr.width * 0.65);
-      slotEl.classList.toggle('is-hover', near && slotEl.dataset.slotId === activeDrag.pieceId);
-    });
-  };
-
-  const onDocUp = (e) => {
-    if (!activeDrag || e.pointerId !== activeDrag.pointerId) return;
-    const drag = activeDrag;
-    activeDrag = null;
-
-    const pr = drag.el.getBoundingClientRect();
-    const pieceCx = pr.left + pr.width / 2;
-    const pieceCy = pr.top + pr.height / 2;
-
-    const matchingSlot = slotsRow.querySelector(`.puzzle-slot[data-slot-id="${drag.pieceId}"]`);
-    matchingSlot.classList.remove('is-hover');
-    const sr = matchingSlot.getBoundingClientRect();
-    const scx = sr.left + sr.width / 2;
-    const scy = sr.top + sr.height / 2;
-    const snapDist = Math.max(78, sr.width * 0.68);
-
-    if (Math.hypot(pieceCx - scx, pieceCy - scy) < snapDist) {
-      // ピンポーン！吸い込まれるようにハマる
-      drag.el.dataset.locked = '1';
-      drag.el.classList.remove('is-dragging');
-      drag.el.style.position = '';
-      drag.el.style.left = '';
-      drag.el.style.top = '';
-      drag.el.style.width = '';
-      drag.el.style.height = '';
-
-      const item = stages[stageIndex].items.find((x) => x.id === drag.pieceId);
-      matchingSlot.classList.add('is-filled');
-      matchingSlot.innerHTML = `<div class="puzzle-silhouette">${item.colorSvg}</div>`;
-      drag.el.parentElement.style.visibility = 'hidden';
-
-      solvedCount += 1;
-      spawnConfetti(scx, scy, 28);
-      AudioEngine.playPinPon();
-
-      if (solvedCount >= 3) {
-        titleEl.textContent = 'やったね！ぜんぶ せいかい！';
-        AudioEngine.speak('ピンポーン！せいかい！すごいね！', { pitch: 1.2 });
-        setTimeout(() => {
-          spawnConfetti(window.innerWidth * 0.3, window.innerHeight * 0.35, 30);
-          spawnConfetti(window.innerWidth * 0.7, window.innerHeight * 0.35, 30);
-          AudioEngine.playGoalFanfare();
-        }, 350);
-        nextBtn.hidden = false;
+    if (taps < 3) {
+      svgWrap.innerHTML = renderEggSvg(taps);
+      if (taps === 0) {
+        caption.textContent = 'タマゴを タップしてね！';
+      } else if (taps === 1) {
+        caption.textContent = 'ピキッ！あともうすこし！';
+        arena.classList.add('is-wobble');
       } else {
-        AudioEngine.speak(`ピンポーン！${item.label}、せいかい！`, { pitch: 1.2 });
+        caption.textContent = 'ビキビキッ！つぎで パカッ！';
+        arena.classList.add('is-wobble');
       }
     } else {
-      // 間違えてもブザーは鳴らさず元の位置へ戻る
-      drag.el.classList.remove('is-dragging');
-      drag.el.classList.add('is-returning');
-      drag.el.style.position = '';
-      drag.el.style.left = '';
-      drag.el.style.top = '';
-      drag.el.style.width = '';
-      drag.el.style.height = '';
+      svgWrap.innerHTML = currentSurprise.svg;
+      caption.textContent = `パカッ！ ${currentSurprise.label}！`;
+      arena.classList.add('is-hatch');
+    }
+  }
+  render();
+
+  const onTap = () => {
+    AudioEngine.unlock();
+    const now = performance.now();
+    if (now < lockUntil) return;
+    lockUntil = now + 260;
+
+    if (taps < 2) {
+      taps += 1;
+      render();
+      AudioEngine.playEggCrack(taps);
+    } else if (taps === 2) {
+      taps = 3;
+      currentSurprise = pickRandomSurprise();
+      render();
+      spawnConfetti();
+      AudioEngine.playEggHatch();
+      AudioEngine.playVoice(currentSurprise.audioPath, currentSurprise.speech, {
+        pitch: 1.22,
+        rate: 0.96,
+        delayMs: 220,
+      });
+    } else {
+      taps = 0;
+      themeIdx = (themeIdx + 1) % themes.length;
+      render();
+      AudioEngine.playBell(587.33);
     }
   };
 
-  window.addEventListener('pointermove', onDocMove);
-  window.addEventListener('pointerup', onDocUp);
-  window.addEventListener('pointercancel', onDocUp);
-
-  const onNext = () => {
-    AudioEngine.unlock();
-    stageIndex = (stageIndex + 1) % stages.length;
-    AudioEngine.playBell(659.25);
-    loadStage();
-  };
-  nextBtn.addEventListener('pointerdown', onNext);
-
-  loadStage();
+  eggStage.addEventListener('pointerdown', onTap);
 
   return () => {
     cancelAnimationFrame(confettiRaf);
     window.removeEventListener('resize', resizeConfetti);
-    window.removeEventListener('pointermove', onDocMove);
-    window.removeEventListener('pointerup', onDocUp);
-    window.removeEventListener('pointercancel', onDocUp);
-    nextBtn.removeEventListener('pointerdown', onNext);
+    eggStage.removeEventListener('pointerdown', onTap);
     AudioEngine.stopSpeech();
+  };
+}
+
+// --------------------------------------------------------------------------
+// Game 8: おやすみ電気スイッチ (昼・夜 各4パターンランダム切替)
+// --------------------------------------------------------------------------
+function mountDayNightSwitchGame(stage) {
+  const dayPatterns = GAME_CONFIG.dayNight.dayPatterns;
+  const nightPatterns = GAME_CONFIG.dayNight.nightPatterns;
+
+  let isDay = true;
+  let lastDayId = null;
+  let lastNightId = null;
+  let currentPattern = dayPatterns[0];
+  let lockUntil = 0;
+
+  stage.innerHTML = `
+    <div class="stage-daynight" id="daynight-stage">
+      <div class="daynight-scene">
+        <div class="daynight-svg-box" id="daynight-svg"></div>
+        <div class="daynight-switch-badge" id="daynight-badge"></div>
+      </div>
+    </div>
+  `;
+
+  const wrap = stage.querySelector('#daynight-stage');
+  const svgBox = stage.querySelector('#daynight-svg');
+  const badge = stage.querySelector('#daynight-badge');
+
+  function pickPattern(list, lastId) {
+    const pool = list.filter((p) => p.id !== lastId);
+    return pool[Math.floor(Math.random() * pool.length)] || list[0];
+  }
+
+  function render() {
+    wrap.style.background = currentPattern.bg;
+    svgBox.innerHTML = currentPattern.svg;
+    svgBox.style.animation = 'none';
+    void svgBox.offsetWidth;
+    svgBox.style.animation = '';
+
+    badge.className = `daynight-switch-badge ${isDay ? 'daynight-switch-badge--day' : 'daynight-switch-badge--night'}`;
+    badge.textContent = currentPattern.label;
+  }
+
+  currentPattern = pickPattern(dayPatterns, null);
+  lastDayId = currentPattern.id;
+  render();
+
+  const onTap = () => {
+    AudioEngine.unlock();
+    const now = performance.now();
+    if (now < lockUntil) return;
+    lockUntil = now + 260;
+
+    AudioEngine.playLightSwitch();
+    isDay = !isDay;
+
+    if (isDay) {
+      currentPattern = pickPattern(dayPatterns, lastDayId);
+      lastDayId = currentPattern.id;
+      render();
+      AudioEngine.playBirdChirps();
+    } else {
+      currentPattern = pickPattern(nightPatterns, lastNightId);
+      lastNightId = currentPattern.id;
+      render();
+      AudioEngine.playLullabyOrgel();
+    }
+  };
+
+  wrap.addEventListener('pointerdown', onTap);
+
+  return () => {
+    wrap.removeEventListener('pointerdown', onTap);
+  };
+}
+
+// --------------------------------------------------------------------------
+// Game 9: お空に打ち上げ花火 (星・ハート・菊)
+// --------------------------------------------------------------------------
+function mountFireworksGame(stage) {
+  stage.innerHTML = `
+    <div class="stage-fireworks">
+      <canvas class="fireworks-canvas"></canvas>
+    </div>
+  `;
+
+  const container = stage.querySelector('.stage-fireworks');
+  const canvas = stage.querySelector('.fireworks-canvas');
+  const ctx = canvas.getContext('2d');
+
+  let width = 0;
+  let height = 0;
+  let dpr = Math.min(window.devicePixelRatio || 1, 2);
+  let shapeIndex = 0;
+
+  const bgStars = [];
+  const rockets = [];
+  const sparks = [];
+
+  function initStars() {
+    bgStars.length = 0;
+    for (let i = 0; i < 42; i += 1) {
+      bgStars.push({
+        x: Math.random() * width,
+        y: Math.random() * height * 0.85,
+        r: 1 + Math.random() * 2,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+
+  function resize() {
+    const rect = container.getBoundingClientRect();
+    width = rect.width;
+    height = rect.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.max(1, Math.floor(width * dpr));
+    canvas.height = Math.max(1, Math.floor(height * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    initStars();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  function explodeFirework(cx, cy, color, shape) {
+    AudioEngine.playFireworkBurst();
+    const palette = GAME_CONFIG.fireworks.palette;
+    const altColor = palette[(palette.indexOf(color) + 2) % palette.length];
+
+    if (shape === 'heart') {
+      const count = 34;
+      for (let i = 0; i < count; i += 1) {
+        const t = (Math.PI * 2 * i) / count;
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+        sparks.push({
+          x: cx,
+          y: cy,
+          vx: hx * 0.24,
+          vy: hy * 0.24,
+          r: 4.5,
+          color: i % 2 === 0 ? color : altColor,
+          alpha: 1,
+          decay: 0.015,
+        });
+      }
+    } else if (shape === 'star') {
+      const arms = 10;
+      for (let i = 0; i < 40; i += 1) {
+        const armIdx = i % arms;
+        const ang = (Math.PI * 2 * armIdx) / arms - Math.PI / 2;
+        const speedBase = armIdx % 2 === 0 ? 5.2 : 2.7;
+        const layer = 0.6 + (Math.floor(i / arms) * 0.2);
+        sparks.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(ang) * speedBase * layer,
+          vy: Math.sin(ang) * speedBase * layer,
+          r: 4.2,
+          color: i % 3 === 0 ? '#FFFFFF' : color,
+          alpha: 1,
+          decay: 0.015,
+        });
+      }
+    } else {
+      // 華やかな大輪花火
+      for (let i = 0; i < 40; i += 1) {
+        const ang = (Math.PI * 2 * i) / 40 + Math.random() * 0.1;
+        const sp = 2.4 + Math.random() * 4.2;
+        sparks.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(ang) * sp,
+          vy: Math.sin(ang) * sp,
+          r: 3.5 + Math.random() * 2.5,
+          color: i % 2 === 0 ? color : altColor,
+          alpha: 1,
+          decay: 0.014 + Math.random() * 0.006,
+        });
+      }
+    }
+  }
+
+  function launchRocket(tx, ty) {
+    const palette = GAME_CONFIG.fireworks.palette;
+    const shapes = GAME_CONFIG.fireworks.shapes;
+    const color = palette[Math.floor(Math.random() * palette.length)];
+    const shape = shapes[shapeIndex % shapes.length];
+    shapeIndex += 1;
+
+    const targetY = Math.min(ty, height * 0.72);
+    const startX = tx + (Math.random() - 0.5) * 32;
+    const startY = height + 10;
+    const riseFrames = 32;
+
+    rockets.push({
+      x: startX,
+      y: startY,
+      vx: (tx - startX) / riseFrames,
+      vy: (targetY - startY) / riseFrames,
+      framesLeft: riseFrames,
+      color,
+      shape,
+    });
+    AudioEngine.playFireworkLaunch(riseFrames / 60);
+  }
+
+  const onDown = (e) => {
+    AudioEngine.unlock();
+    const rect = canvas.getBoundingClientRect();
+    launchRocket(e.clientX - rect.left, e.clientY - rect.top);
+  };
+  canvas.addEventListener('pointerdown', onDown);
+
+  let elapsed = 0;
+  let rafId = 0;
+  function loop() {
+    elapsed += 1;
+    // 残像フェード
+    ctx.fillStyle = 'rgba(13, 19, 43, 0.22)';
+    ctx.fillRect(0, 0, width, height);
+
+    // 背景の星
+    for (const s of bgStars) {
+      const tw = 0.35 + 0.55 * (0.5 + 0.5 * Math.sin(elapsed * 0.05 + s.phase));
+      ctx.fillStyle = `rgba(255, 250, 220, ${tw})`;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // 打ち上げ中の光の玉
+    for (let i = rockets.length - 1; i >= 0; i -= 1) {
+      const rk = rockets[i];
+      rk.x += rk.vx;
+      rk.y += rk.vy;
+      rk.framesLeft -= 1;
+
+      ctx.save();
+      ctx.fillStyle = '#FFF3BF';
+      ctx.beginPath();
+      ctx.arc(rk.x, rk.y, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      if (rk.framesLeft <= 0) {
+        explodeFirework(rk.x, rk.y, rk.color, rk.shape);
+        rockets.splice(i, 1);
+      }
+    }
+
+    // 花火パーティクル
+    for (let i = sparks.length - 1; i >= 0; i -= 1) {
+      const sp = sparks[i];
+      sp.x += sp.vx;
+      sp.y += sp.vy;
+      sp.vx *= 0.975;
+      sp.vy = sp.vy * 0.975 + 0.065;
+      sp.alpha -= sp.decay;
+
+      if (sp.alpha <= 0) {
+        sparks.splice(i, 1);
+        continue;
+      }
+      ctx.save();
+      ctx.globalAlpha = sp.alpha;
+      ctx.fillStyle = sp.color;
+      ctx.beginPath();
+      ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    rafId = requestAnimationFrame(loop);
+  }
+  rafId = requestAnimationFrame(loop);
+
+  return () => {
+    cancelAnimationFrame(rafId);
+    window.removeEventListener('resize', resize);
+    canvas.removeEventListener('pointerdown', onDown);
   };
 }
 
@@ -2437,12 +2777,12 @@ const GAME_RUNNERS = {
   bubbles: mountBubblesGame,
   peekaboo: mountPeekabooGame,
   kaleidoscope: mountKaleidoscopeGame,
-  rainbow_car: mountRainbowCarGame,
-  leaves_petals: mountLeavesPetalsGame,
-  encyclopedia: mountEncyclopediaGame,
-  seesaw: mountSeesawGame,
-  race: mountRaceGame,
-  puzzle: mountPuzzleGame,
+  bath_duck: mountBathDuckGame,
+  rolling_ball: mountRollingBallGame,
+  trampoline: mountTrampolineGame,
+  egg_hatch: mountEggHatchGame,
+  day_night_switch: mountDayNightSwitchGame,
+  fireworks: mountFireworksGame,
 };
 
 /* ==========================================================================
@@ -2457,12 +2797,102 @@ const muteIconEl = document.getElementById('mute-icon');
 const muteLabelEl = document.getElementById('mute-label');
 const backHoldBtn = document.getElementById('back-hold-btn');
 const backRingProgress = document.getElementById('back-ring-progress');
+const stageTransitionOverlay = document.getElementById('stage-transition-overlay');
 const pwaInstallBtn = document.getElementById('pwa-install-btn');
 const iosInstallModal = document.getElementById('ios-install-modal');
 const iosModalClose = document.getElementById('ios-modal-close');
+const installModalBody = document.getElementById('install-modal-body');
 const offlineBanner = document.getElementById('offline-banner');
 
 let activeGameCleanup = null;
+
+const continuousState = {
+  active: false,
+  queue: [],
+  index: 0,
+  stepTimerId: null,
+  transitionOutTimerId: null,
+  transitionEndTimerId: null,
+};
+
+function clearContinuousTimers() {
+  if (continuousState.stepTimerId !== null) {
+    clearTimeout(continuousState.stepTimerId);
+    continuousState.stepTimerId = null;
+  }
+  if (continuousState.transitionOutTimerId !== null) {
+    clearTimeout(continuousState.transitionOutTimerId);
+    continuousState.transitionOutTimerId = null;
+  }
+  if (continuousState.transitionEndTimerId !== null) {
+    clearTimeout(continuousState.transitionEndTimerId);
+    continuousState.transitionEndTimerId = null;
+  }
+}
+
+function attachLongPressHome(btnEl, progressEl, radius, durationMs, onComplete) {
+  const circumference = 2 * Math.PI * radius;
+  progressEl.style.strokeDasharray = String(circumference);
+  progressEl.style.strokeDashoffset = String(circumference);
+
+  let holdingPointerId = null;
+  let holdStart = 0;
+  let holdRaf = 0;
+
+  function resetHold() {
+    holdingPointerId = null;
+    cancelAnimationFrame(holdRaf);
+    btnEl.classList.remove('is-holding');
+    progressEl.style.strokeDashoffset = String(circumference);
+  }
+
+  function tickHold(now) {
+    if (holdingPointerId === null) return;
+    const elapsed = now - holdStart;
+    const progress = Math.min(1, elapsed / durationMs);
+    progressEl.style.strokeDashoffset = String(circumference * (1 - progress));
+
+    if (progress >= 1) {
+      resetHold();
+      AudioEngine.playBell(783.99);
+      onComplete();
+      return;
+    }
+    holdRaf = requestAnimationFrame(tickHold);
+  }
+
+  const onDown = (e) => {
+    e.stopPropagation();
+    AudioEngine.unlock();
+    if (holdingPointerId !== null) return;
+    holdingPointerId = e.pointerId;
+    try {
+      btnEl.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore if capture unsupported
+    }
+    holdStart = performance.now();
+    btnEl.classList.add('is-holding');
+    holdRaf = requestAnimationFrame(tickHold);
+  };
+
+  const cancelIfSame = (e) => {
+    if (e.pointerId === holdingPointerId) {
+      resetHold();
+    }
+  };
+
+  btnEl.addEventListener('pointerdown', onDown);
+  btnEl.addEventListener('pointerup', cancelIfSame);
+  btnEl.addEventListener('pointercancel', cancelIfSame);
+
+  return () => {
+    resetHold();
+    btnEl.removeEventListener('pointerdown', onDown);
+    btnEl.removeEventListener('pointerup', cancelIfSame);
+    btnEl.removeEventListener('pointercancel', cancelIfSame);
+  };
+}
 
 function renderMuteButton() {
   const muted = appState.isMuted;
@@ -2486,7 +2916,34 @@ muteToggleBtn.addEventListener('click', () => {
 });
 
 function renderHomeGrid() {
-  homeGridContainer.innerHTML = AGE_GROUPS.map((group) => {
+  const continuousBtnHtml = `
+    <button type="button" id="continuous-play-btn" class="continuous-play-btn">
+      <span class="continuous-play-left">
+        <span class="continuous-play-icon" aria-hidden="true">
+          <svg width="32" height="32" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="28" cy="30" r="13" fill="#E8A87C"/>
+            <circle cx="72" cy="30" r="13" fill="#E8A87C"/>
+            <circle cx="50" cy="54" r="32" fill="#F2B88D"/>
+            <ellipse cx="50" cy="63" rx="15" ry="12" fill="#FFF6EC"/>
+            <ellipse cx="50" cy="57" rx="5" ry="3.5" fill="#5D4037"/>
+            <circle cx="38" cy="48" r="4" fill="#4A352E"/>
+            <circle cx="62" cy="48" r="4" fill="#4A352E"/>
+          </svg>
+        </span>
+        <span class="continuous-play-text">
+          <span class="continuous-play-title">れんぞくプレイ</span>
+          <span class="continuous-play-sub">ランダム5つ・2ふんずつ じどうで つぎへ</span>
+        </span>
+      </span>
+      <span class="continuous-play-arrow" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="7,4 20,12 7,20"/>
+        </svg>
+      </span>
+    </button>
+  `;
+
+  const bandsHtml = AGE_GROUPS.map((group) => {
     const games = MINI_GAMES_DATA.filter((g) => g.ageGroup === group.index);
     return `
       <section class="age-band age-band--${group.index}" aria-label="${group.title}">
@@ -2513,19 +2970,30 @@ function renderHomeGrid() {
     `;
   }).join('');
 
+  homeGridContainer.innerHTML = continuousBtnHtml + bandsHtml;
+
+  const continuousPlayBtn = document.getElementById('continuous-play-btn');
+  if (continuousPlayBtn) {
+    continuousPlayBtn.addEventListener('click', () => {
+      AudioEngine.unlock();
+      startContinuousPlay();
+    });
+  }
+
   homeGridContainer.querySelectorAll('.game-card').forEach((card) => {
     card.addEventListener('click', () => {
       AudioEngine.unlock();
+      clearContinuousTimers();
+      continuousState.active = false;
       openGame(card.dataset.gameId);
     });
   });
 }
 
-function openGame(gameId) {
+function mountGameById(gameId) {
   const runner = GAME_RUNNERS[gameId];
   if (!runner) return;
 
-  // プレイ記録をlocalStorageに保存
   appState.playCounts[gameId] = (appState.playCounts[gameId] || 0) + 1;
   StorageManager.save(appState);
 
@@ -2534,80 +3002,187 @@ function openGame(gameId) {
     activeGameCleanup = null;
   }
 
+  backHoldBtn.hidden = false;
   homeView.hidden = true;
   gameView.hidden = false;
-  AudioEngine.playBell(587.33);
   activeGameCleanup = runner(gameStage);
 }
 
+function openGame(gameId) {
+  AudioEngine.playBell(587.33);
+  mountGameById(gameId);
+}
+
+function mountContinuousCompleteScreen() {
+  if (activeGameCleanup) {
+    activeGameCleanup();
+    activeGameCleanup = null;
+  }
+  AudioEngine.stopSpeech();
+  backHoldBtn.hidden = true;
+
+  const cfg = GAME_CONFIG.continuousPlay;
+  gameStage.innerHTML = `
+    <div class="stage-complete">
+      <div class="complete-bear-wrap">${cfg.endBearSvg}</div>
+      <h2 class="complete-title">${cfg.endTitle}</h2>
+      <button
+        type="button"
+        id="complete-home-btn"
+        class="complete-home-btn"
+        aria-label="ホームにもどる（2びょう ながおし）"
+      >
+        <svg class="complete-ring-svg" viewBox="0 0 132 132" width="132" height="132" aria-hidden="true">
+          <circle class="complete-ring-track" cx="66" cy="66" r="58" />
+          <circle id="complete-ring-progress" class="complete-ring-progress" cx="66" cy="66" r="58" />
+        </svg>
+        <span class="complete-btn-inner">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+          </svg>
+          <span class="complete-btn-label">ホームにもどる</span>
+          <span class="complete-btn-hint">2びょう ながおし</span>
+        </span>
+      </button>
+    </div>
+  `;
+
+  AudioEngine.playOrgel([523.25, 659.25, 783.99, 1046.5]);
+  AudioEngine.playVoice(cfg.endAudioPath, cfg.endSpeech, {
+    pitch: 1.2,
+    rate: 0.94,
+    delayMs: 280,
+  });
+
+  const completeHomeBtn = document.getElementById('complete-home-btn');
+  const completeRingProgress = document.getElementById('complete-ring-progress');
+  const detach = attachLongPressHome(
+    completeHomeBtn,
+    completeRingProgress,
+    58,
+    cfg.holdToReturnMs,
+    goHome
+  );
+
+  activeGameCleanup = () => {
+    detach();
+    AudioEngine.stopSpeech();
+  };
+}
+
+function runSeamlessTransition(onSwap) {
+  const fadeMs = GAME_CONFIG.continuousPlay.transitionMs;
+  stageTransitionOverlay.hidden = false;
+  stageTransitionOverlay.classList.remove('is-visible');
+  void stageTransitionOverlay.offsetWidth;
+
+  gameStage.classList.remove('is-arriving');
+  gameStage.classList.add('is-leaving');
+  stageTransitionOverlay.classList.add('is-visible');
+  AudioEngine.playOrgel([523.25, 659.25, 783.99]);
+
+  continuousState.transitionOutTimerId = setTimeout(() => {
+    continuousState.transitionOutTimerId = null;
+    if (!continuousState.active) return;
+
+    onSwap();
+
+    gameStage.classList.remove('is-leaving');
+    gameStage.classList.add('is-arriving');
+    stageTransitionOverlay.classList.remove('is-visible');
+
+    continuousState.transitionEndTimerId = setTimeout(() => {
+      continuousState.transitionEndTimerId = null;
+      gameStage.classList.remove('is-arriving');
+      stageTransitionOverlay.hidden = true;
+    }, fadeMs);
+  }, fadeMs);
+}
+
+function scheduleNextContinuousStep() {
+  clearContinuousTimers();
+  if (!continuousState.active) return;
+
+  continuousState.stepTimerId = setTimeout(() => {
+    continuousState.stepTimerId = null;
+    if (!continuousState.active) return;
+
+    continuousState.index += 1;
+    if (continuousState.index < continuousState.queue.length) {
+      const nextGame = continuousState.queue[continuousState.index];
+      runSeamlessTransition(() => {
+        AudioEngine.stopSpeech();
+        mountGameById(nextGame.id);
+        scheduleNextContinuousStep();
+      });
+    } else {
+      runSeamlessTransition(() => {
+        continuousState.active = false;
+        mountContinuousCompleteScreen();
+      });
+    }
+  }, GAME_CONFIG.continuousPlay.durationPerGameMs);
+}
+
+function startContinuousPlay() {
+  clearContinuousTimers();
+  const pool = [...MINI_GAMES_DATA];
+  for (let i = pool.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [pool[i], pool[j]] = [pool[j], pool[i]];
+  }
+
+  continuousState.active = true;
+  continuousState.queue = pool.slice(0, GAME_CONFIG.continuousPlay.gameCount);
+  continuousState.index = 0;
+
+  gameStage.classList.remove('is-leaving', 'is-arriving');
+  stageTransitionOverlay.classList.remove('is-visible');
+  stageTransitionOverlay.hidden = true;
+
+  openGame(continuousState.queue[0].id);
+  gameStage.classList.add('is-arriving');
+  setTimeout(() => gameStage.classList.remove('is-arriving'), 460);
+  scheduleNextContinuousStep();
+}
+
 function goHome() {
+  clearContinuousTimers();
+  continuousState.active = false;
+  continuousState.queue = [];
+  continuousState.index = 0;
+
+  stageTransitionOverlay.classList.remove('is-visible');
+  stageTransitionOverlay.hidden = true;
+  gameStage.classList.remove('is-leaving', 'is-arriving');
+
   if (activeGameCleanup) {
     activeGameCleanup();
     activeGameCleanup = null;
   }
   AudioEngine.stopSpeech();
   gameStage.innerHTML = '';
+  backHoldBtn.hidden = false;
   gameView.hidden = true;
   homeView.hidden = false;
   renderHomeGrid();
 }
 
 // --------------------------------------------------------------------------
-// 乳幼児向け誤タップ防止「3秒間長押し」ホームボタン（マルチタッチ分離対応）
+// 乳幼児向け誤タップ防止「2秒間長押し」ホームボタン（マルチタッチ分離対応）
 // --------------------------------------------------------------------------
-(() => {
-  const HOLD_DURATION_MS = 3000;
-  const RING_CIRCUMFERENCE = 2 * Math.PI * 31; // ~194.78
-  let holdingPointerId = null;
-  let holdStart = 0;
-  let holdRaf = 0;
-
-  function resetHold() {
-    holdingPointerId = null;
-    cancelAnimationFrame(holdRaf);
-    backHoldBtn.classList.remove('is-holding');
-    backRingProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE);
-  }
-
-  function tickHold(now) {
-    if (holdingPointerId === null) return;
-    const elapsed = now - holdStart;
-    const progress = Math.min(1, elapsed / HOLD_DURATION_MS);
-    backRingProgress.style.strokeDashoffset = String(RING_CIRCUMFERENCE * (1 - progress));
-
-    if (progress >= 1) {
-      resetHold();
-      AudioEngine.playBell(783.99);
-      goHome();
-      return;
-    }
-    holdRaf = requestAnimationFrame(tickHold);
-  }
-
-  backHoldBtn.addEventListener('pointerdown', (e) => {
-    e.stopPropagation();
-    AudioEngine.unlock();
-    if (holdingPointerId !== null) return;
-    holdingPointerId = e.pointerId;
-    backHoldBtn.setPointerCapture(e.pointerId);
-    holdStart = performance.now();
-    backHoldBtn.classList.add('is-holding');
-    holdRaf = requestAnimationFrame(tickHold);
-  });
-
-  const cancelIfSame = (e) => {
-    if (e.pointerId === holdingPointerId) {
-      resetHold();
-    }
-  };
-  backHoldBtn.addEventListener('pointerup', cancelIfSame);
-  backHoldBtn.addEventListener('pointercancel', cancelIfSame);
-})();
+attachLongPressHome(
+  backHoldBtn,
+  backRingProgress,
+  31,
+  GAME_CONFIG.continuousPlay.holdToReturnMs,
+  goHome
+);
 
 // --------------------------------------------------------------------------
 // PWA インストール導線（インストール済み時は自動非表示） & オフライン・SW更新
 // --------------------------------------------------------------------------
-const installModalBody = document.getElementById('install-modal-body');
 let deferredInstallPrompt = null;
 let appInstalled = false;
 
@@ -2625,11 +3200,9 @@ function isRunningStandalone() {
 }
 
 function updateInstallButtonVisibility() {
-  const shouldHide = appInstalled || isRunningStandalone();
-  pwaInstallBtn.hidden = shouldHide;
+  pwaInstallBtn.hidden = appInstalled || isRunningStandalone();
 }
 
-// 起動時に表示モード・インストール済み状態を確認
 updateInstallButtonVisibility();
 
 ['standalone', 'minimal-ui', 'fullscreen'].forEach((mode) => {
@@ -2640,14 +3213,18 @@ updateInstallButtonVisibility();
 });
 
 if ('getInstalledRelatedApps' in navigator) {
-  navigator.getInstalledRelatedApps()
-    .then((apps) => {
-      if (Array.isArray(apps) && apps.length > 0) {
-        appInstalled = true;
-        updateInstallButtonVisibility();
-      }
-    })
-    .catch(() => {});
+  try {
+    navigator.getInstalledRelatedApps()
+      .then((apps) => {
+        if (Array.isArray(apps) && apps.length > 0) {
+          appInstalled = true;
+          updateInstallButtonVisibility();
+        }
+      })
+      .catch(() => {});
+  } catch {
+    // ignore cross-origin iframe restriction
+  }
 }
 
 window.addEventListener('beforeinstallprompt', (e) => {
@@ -2688,7 +3265,6 @@ iosModalClose.addEventListener('click', () => {
   iosInstallModal.hidden = true;
 });
 
-// iOS Safari用 apple-touch-icon PNGをオンメモリCanvasで生成（リポジトリ容量消費ゼロ）
 (() => {
   try {
     const touchLink = document.querySelector('link[rel="apple-touch-icon"]');
@@ -2705,7 +3281,7 @@ iosModalClose.addEventListener('click', () => {
     };
     img.src = './icon.svg';
   } catch {
-    // ignore canvas conversion failure
+    // ignore
   }
 })();
 
@@ -2716,18 +3292,21 @@ window.addEventListener('online', updateOnlineUI);
 window.addEventListener('offline', updateOnlineUI);
 updateOnlineUI();
 
-// Service Worker 登録・強制クリーン更新検知
 if ('serviceWorker' in navigator) {
   let refreshing = false;
+  const hadController = Boolean(navigator.serviceWorker.controller);
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (refreshing) return;
+    if (!hadController || refreshing) return;
     refreshing = true;
     window.location.reload();
   });
 
   window.addEventListener('load', async () => {
     try {
-      const registration = await navigator.serviceWorker.register('./sw.js', { scope: './' });
+      const registration = await navigator.serviceWorker.register('./sw.js', {
+        scope: './',
+        updateViaCache: 'none',
+      });
       registration.update().catch(() => {});
 
       registration.addEventListener('updatefound', () => {
@@ -2740,11 +3319,15 @@ if ('serviceWorker' in navigator) {
         });
       });
     } catch {
-      // ignore SW registration failure in restricted environments
+      // ignore
     }
   });
 }
 
-// 初期描画
 renderMuteButton();
 renderHomeGrid();
+if (typeof window !== 'undefined') {
+  window.addEventListener('load', () => {
+    setTimeout(() => AudioEngine.preloadAllVoices(), 400);
+  });
+}
