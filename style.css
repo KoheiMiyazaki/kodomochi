@@ -636,6 +636,7 @@ svg {
 
 /* Game 2: Peekaboo */
 .stage-peekaboo {
+  position: relative;
   width: 100%;
   height: 100%;
   display: flex;
@@ -643,10 +644,42 @@ svg {
   align-items: center;
   justify-content: center;
   padding: 24px;
+  overflow: hidden;
   transition: background-color 0.35s ease;
 }
 
+.peekaboo-sparkles {
+  position: absolute;
+  width: min(86vw, 400px);
+  height: min(86vw, 400px);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.stage-peekaboo.is-talking .peekaboo-sparkles {
+  opacity: 1;
+}
+
+.peekaboo-sparkle {
+  position: absolute;
+  font-size: clamp(1.4rem, 4.5vw, 2.1rem);
+  font-weight: 900;
+  animation: peekabooSparkleFloat 0.9s ease-in-out infinite alternate;
+}
+
+.peekaboo-sparkle--1 { top: 8%; left: 10%; color: #FF758F; }
+.peekaboo-sparkle--2 { top: 10%; right: 10%; color: #FFD166; animation-delay: 0.18s; }
+.peekaboo-sparkle--3 { bottom: 16%; left: 8%; color: #74C0FC; animation-delay: 0.32s; }
+.peekaboo-sparkle--4 { bottom: 14%; right: 8%; color: #69DB7C; animation-delay: 0.12s; }
+
+@keyframes peekabooSparkleFloat {
+  0% { transform: translateY(0) scale(0.8) rotate(-10deg); opacity: 0.75; }
+  100% { transform: translateY(-14px) scale(1.24) rotate(14deg); opacity: 1; }
+}
+
 .peekaboo-character-wrap {
+  position: relative;
   width: min(78vw, 360px);
   height: min(78vw, 360px);
   display: flex;
@@ -655,8 +688,67 @@ svg {
   will-change: transform;
 }
 
+.peekaboo-character-inner {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  will-change: transform;
+}
+
+.peekaboo-character-inner svg {
+  width: 100%;
+  height: 100%;
+}
+
 .peekaboo-character-wrap.is-open {
   animation: popBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.peekaboo-character-wrap.is-open.is-talking {
+  animation:
+    popBounce 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+    peekabooTalkDance 1.05s ease-in-out 0.45s infinite;
+}
+
+.peekaboo-character-wrap.is-open:not(.is-talking) {
+  animation: gentleIdleFloat 2.4s ease-in-out infinite;
+}
+
+.peekaboo-character-wrap.is-waiting-voice {
+  animation: peekabooWaitSway 0.85s ease-in-out infinite;
+}
+
+.peekaboo-character-inner.is-tap-boing {
+  animation: tapBoing 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.peekaboo-burst-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 5;
+}
+
+.peekaboo-burst-star {
+  position: absolute;
+  font-size: 1.8rem;
+  font-weight: 900;
+  transform: translate(-50%, -50%);
+  animation: burstFly 0.62s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes burstFly {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.5) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.35) rotate(35deg);
+  }
 }
 
 .peekaboo-speech {
@@ -666,12 +758,42 @@ svg {
   color: #433831;
   text-align: center;
   min-height: 1.4em;
+  transition: transform 0.25s ease;
+}
+
+.stage-peekaboo.is-talking .peekaboo-speech {
+  transform: scale(1.06);
 }
 
 @keyframes popBounce {
-  0% { transform: scale(0.84); }
-  55% { transform: scale(1.1); }
+  0% { transform: scale(0.76); }
+  55% { transform: scale(1.14); }
   100% { transform: scale(1); }
+}
+
+@keyframes peekabooTalkDance {
+  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+  25% { transform: translateY(-16px) scale(1.12, 0.96) rotate(-6deg); }
+  50% { transform: translateY(2px) scale(0.95, 1.07) rotate(0deg); }
+  75% { transform: translateY(-14px) scale(1.1, 0.97) rotate(6deg); }
+}
+
+@keyframes peekabooWaitSway {
+  0%, 100% { transform: translateX(0) scale(1) rotate(0deg); }
+  25% { transform: translateX(-10px) scale(1.05, 0.97) rotate(-4deg); }
+  75% { transform: translateX(10px) scale(1.05, 0.97) rotate(4deg); }
+}
+
+@keyframes gentleIdleFloat {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-7px) scale(1.03); }
+}
+
+@keyframes tapBoing {
+  0% { transform: scale(1, 1); }
+  30% { transform: scale(1.2, 0.85); }
+  65% { transform: scale(0.92, 1.14); }
+  100% { transform: scale(1, 1); }
 }
 
 /* Game 3: Kaleidoscope */
@@ -757,12 +879,58 @@ svg {
   will-change: transform;
 }
 
+.egg-sunburst {
+  position: absolute;
+  inset: -14%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(
+    from 0deg,
+    rgba(255, 255, 255, 0.52) 0deg 15deg,
+    rgba(255, 232, 179, 0.14) 15deg 30deg
+  );
+  opacity: 0;
+  transform: scale(0.6);
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.35s ease;
+}
+
+.egg-arena.is-hatch .egg-sunburst {
+  opacity: 0.72;
+  transform: scale(1);
+  animation: sunburstSpin 12s linear infinite;
+}
+
+.egg-arena.is-hatch.is-talking .egg-sunburst {
+  opacity: 0.95;
+  animation: sunburstSpin 5.5s linear infinite;
+}
+
+@keyframes sunburstSpin {
+  from { transform: rotate(0deg) scale(1); }
+  to { transform: rotate(360deg) scale(1); }
+}
+
 .egg-arena.is-wobble {
   animation: eggWobble 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .egg-arena.is-hatch {
-  animation: popBounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  animation:
+    popBounce 0.48s cubic-bezier(0.34, 1.56, 0.64, 1),
+    gentleIdleFloat 2.4s ease-in-out 0.48s infinite;
+}
+
+.egg-arena.is-hatch.is-talking {
+  animation:
+    popBounce 0.48s cubic-bezier(0.34, 1.56, 0.64, 1),
+    eggSurpriseDance 1s ease-in-out 0.48s infinite;
+}
+
+@keyframes eggSurpriseDance {
+  0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+  22% { transform: translateY(-20px) scale(1.15, 0.96) rotate(-7deg); }
+  48% { transform: translateY(4px) scale(0.94, 1.08) rotate(0deg); }
+  74% { transform: translateY(-16px) scale(1.12, 0.97) rotate(7deg); }
 }
 
 @keyframes eggWobble {
@@ -774,11 +942,18 @@ svg {
 }
 
 .egg-svg-wrap {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
+  will-change: transform;
+}
+
+.egg-svg-wrap.is-tap-boing {
+  animation: tapBoing 0.36s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .egg-svg-wrap svg {

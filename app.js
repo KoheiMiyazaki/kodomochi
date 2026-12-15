@@ -745,9 +745,12 @@ const AudioEngine = (() => {
   let ctx = null;
   let noiseBuffer = null;
   let jaVoice = null;
-  let preloaded = false;
+  let rawPreloaded = false;
+  let decodeStarted = false;
+  let silentUnlocked = false;
   let activeBufferSource = null;
   let activeHtmlAudio = null;
+  let activeVoiceFinish = null;
   const rawBufferCache = new Map();
   const decodedCache = new Map();
   const pendingFetches = new Map();
@@ -759,8 +762,20 @@ const AudioEngine = (() => {
       if (!AudioCtx) return null;
       ctx = new AudioCtx();
     }
-    if (ctx.state === 'suspended') {
+    if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
       ctx.resume().catch(() => {});
+    }
+    if (!silentUnlocked && ctx) {
+      try {
+        const silentBuf = ctx.createBuffer(1, 1, 22050);
+        const silentSrc = ctx.createBufferSource();
+        silentSrc.buffer = silentBuf;
+        silentSrc.connect(ctx.destination);
+        silentSrc.start(0);
+        silentUnlocked = true;
+      } catch {
+        // ignore if not yet allowed
+      }
     }
     if (!noiseBuffer && ctx) {
       const len = ctx.sampleRate;
@@ -777,7 +792,7 @@ const AudioEngine = (() => {
     if (!url) return null;
     if (rawBufferCache.has(url)) return rawBufferCache.get(url);
     if (pendingFetches.has(url)) return pendingFetches.get(url);
-    const task = fetch(url)
+    const task = fetch(url, { cache: 'no-store' })
       .then((res) => (res.ok ? res.arrayBuffer() : null))
       .then((buf) => {
         if (buf) rawBufferCache.set(url, buf);
@@ -822,13 +837,21 @@ const AudioEngine = (() => {
   }
 
   function preloadAllVoices() {
-    if (preloaded) return;
-    preloaded = true;
-    collectVoiceUrls().forEach((url) => {
-      loadVoiceArrayBuffer(url).then(() => {
-        if (ctx) getDecodedVoiceBuffer(url).catch(() => {});
+    const urls = collectVoiceUrls();
+    if (!rawPreloaded) {
+      rawPreloaded = true;
+      urls.forEach((url) => {
+        loadVoiceArrayBuffer(url).then(() => {
+          if (ctx) getDecodedVoiceBuffer(url).catch(() => {});
+        });
       });
-    });
+    }
+    if (ctx && !decodeStarted) {
+      decodeStarted = true;
+      urls.forEach((url) => {
+        getDecodedVoiceBuffer(url).catch(() => {});
+      });
+    }
   }
 
   function refreshVoices() {
@@ -907,8 +930,14 @@ const AudioEngine = (() => {
   }
 
   function stopActiveVoice() {
+    if (activeVoiceFinish) {
+      const fn = activeVoiceFinish;
+      activeVoiceFinish = null;
+      fn(false);
+    }
     if (activeBufferSource) {
       try {
+        activeBufferSource.onended = null;
         activeBufferSource.stop();
       } catch {
         // ignore
@@ -917,6 +946,8 @@ const AudioEngine = (() => {
     }
     if (activeHtmlAudio) {
       try {
+        activeHtmlAudio.onended = null;
+        activeHtmlAudio.onerror = null;
         activeHtmlAudio.pause();
         activeHtmlAudio.currentTime = 0;
       } catch {
@@ -933,9 +964,11 @@ const AudioEngine = (() => {
     }
   }
 
-  function speakFallback(text, { pitch = 1.18, rate = 0.96 } = {}) {
-    if (appState.isMuted || !text) return;
-    if (!('speechSynthesis' in window)) return;
+  function speakFallback(text, { pitch = 1.18, rate = 0.96 } = {}, onDone = null) {
+    if (appState.isMuted || !text || !('speechSynthesis' in window)) {
+      if (onDone) onDone(false);
+      return;
+    }
     try {
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
@@ -944,9 +977,22 @@ const AudioEngine = (() => {
       utter.pitch = pitch;
       utter.rate = rate;
       utter.volume = 0.95;
+      let finished = false;
+      const finishUtter = () => {
+        if (finished) return;
+        finished = true;
+        clearTimeout(safetyTimer);
+        if (onDone) onDone(true);
+      };
+      const safetyTimer = setTimeout(
+        finishUtter,
+        Math.max(1600, Math.min(6000, text.length * 180))
+      );
+      utter.onend = finishUtter;
+      utter.onerror = finishUtter;
       window.speechSynthesis.speak(utter);
     } catch {
-      // ignore
+      if (onDone) onDone(false);
     }
   }
 
@@ -971,51 +1017,110 @@ const AudioEngine = (() => {
       speakFallback(text, { pitch, rate });
     },
 
-    async playVoice(audioPath, fallbackText, { pitch = 1.18, rate = 0.96, interrupt = true, delayMs = 0 } = {}) {
-      if (appState.isMuted) return;
+    playVoice(audioPath, fallbackText, { pitch = 1.18, rate = 0.96, interrupt = true, delayMs = 0 } = {}) {
+      if (appState.isMuted) return Promise.resolve(false);
       const mySeq = ++voicePlaySeq;
       if (interrupt) stopActiveVoice();
 
-      if (delayMs > 0) {
-        await new Promise((r) => setTimeout(r, delayMs));
-        if (appState.isMuted || mySeq !== voicePlaySeq) return;
-      }
-
-      if (!audioPath) {
-        speakFallback(fallbackText, { pitch, rate });
-        return;
-      }
-
       const audio = ensureContext();
-      if (audio) {
-        const decoded = decodedCache.get(audioPath) || (await getDecodedVoiceBuffer(audioPath));
-        if (appState.isMuted || mySeq !== voicePlaySeq) return;
-        if (decoded) {
-          const src = audio.createBufferSource();
-          src.buffer = decoded;
-          const gain = audio.createGain();
-          gain.gain.value = 0.95;
-          src.connect(gain);
-          gain.connect(audio.destination);
-          src.onended = () => {
-            if (activeBufferSource === src) activeBufferSource = null;
-          };
-          activeBufferSource = src;
-          src.start(0);
-          return;
-        }
-      }
+      const decodePromise = audioPath ? getDecodedVoiceBuffer(audioPath) : Promise.resolve(null);
 
-      try {
-        const el = new Audio(audioPath);
-        el.volume = 0.95;
-        activeHtmlAudio = el;
-        await el.play();
-      } catch {
-        if (mySeq === voicePlaySeq && !appState.isMuted) {
-          speakFallback(fallbackText, { pitch, rate });
-        }
-      }
+      return new Promise((resolve) => {
+        let settled = false;
+        const finish = (played = true) => {
+          if (settled) return;
+          settled = true;
+          if (activeVoiceFinish === finish) activeVoiceFinish = null;
+          resolve(played);
+        };
+        activeVoiceFinish = finish;
+
+        (async () => {
+          if (delayMs > 0) {
+            await new Promise((r) => setTimeout(r, delayMs));
+            if (appState.isMuted || mySeq !== voicePlaySeq) {
+              finish(false);
+              return;
+            }
+          }
+
+          if (!audioPath) {
+            speakFallback(fallbackText, { pitch, rate }, finish);
+            return;
+          }
+
+          if (audio) {
+            if (audio.state !== 'running') {
+              await Promise.race([
+                audio.resume().catch(() => {}),
+                new Promise((r) => setTimeout(r, 150)),
+              ]);
+              if (appState.isMuted || mySeq !== voicePlaySeq) {
+                finish(false);
+                return;
+              }
+            }
+            const decoded = decodedCache.get(audioPath) || (await decodePromise);
+            if (appState.isMuted || mySeq !== voicePlaySeq) {
+              finish(false);
+              return;
+            }
+            if (decoded && audio.state === 'running') {
+              const src = audio.createBufferSource();
+              src.buffer = decoded;
+              const gain = audio.createGain();
+              gain.gain.value = 1.0;
+              src.connect(gain);
+              gain.connect(audio.destination);
+              const safetyMs = Math.max(400, Math.ceil(decoded.duration * 1000) + 250);
+              const safetyTimer = setTimeout(() => {
+                if (activeBufferSource === src) activeBufferSource = null;
+                finish(true);
+              }, safetyMs);
+              src.onended = () => {
+                clearTimeout(safetyTimer);
+                if (activeBufferSource === src) activeBufferSource = null;
+                finish(true);
+              };
+              activeBufferSource = src;
+              src.start(0);
+              return;
+            }
+          }
+
+          try {
+            const el = new Audio(audioPath);
+            el.volume = 1.0;
+            activeHtmlAudio = el;
+            let safetyTimer = 0;
+            const cleanupEl = () => {
+              clearTimeout(safetyTimer);
+              el.onended = null;
+              el.onerror = null;
+              if (activeHtmlAudio === el) activeHtmlAudio = null;
+              finish(true);
+            };
+            el.onended = cleanupEl;
+            el.onerror = () => {
+              clearTimeout(safetyTimer);
+              if (activeHtmlAudio === el) activeHtmlAudio = null;
+              if (mySeq === voicePlaySeq && !appState.isMuted) {
+                speakFallback(fallbackText, { pitch, rate }, finish);
+              } else {
+                finish(false);
+              }
+            };
+            safetyTimer = setTimeout(cleanupEl, 6000);
+            await el.play();
+          } catch {
+            if (mySeq === voicePlaySeq && !appState.isMuted) {
+              speakFallback(fallbackText, { pitch, rate }, finish);
+            } else {
+              finish(false);
+            }
+          }
+        })();
+      });
     },
 
     playBell(freq) {
@@ -1303,39 +1408,101 @@ function mountPeekabooGame(stage) {
   const animals = GAME_CONFIG.peekaboo.animals;
   let animalIdx = 0;
   let isOpen = false;
+  let isVoiceLocked = false;
+  let unmounted = false;
   let lockedUntil = 0;
+  let boingTimer = 0;
+  let muteCooldownTimer = 0;
 
   stage.innerHTML = `
     <div class="stage-peekaboo">
-      <div class="peekaboo-character-wrap"></div>
+      <div class="peekaboo-sparkles" aria-hidden="true">
+        <span class="peekaboo-sparkle peekaboo-sparkle--1">★</span>
+        <span class="peekaboo-sparkle peekaboo-sparkle--2">♥</span>
+        <span class="peekaboo-sparkle peekaboo-sparkle--3">✦</span>
+        <span class="peekaboo-sparkle peekaboo-sparkle--4">★</span>
+      </div>
+      <div class="peekaboo-character-wrap">
+        <div class="peekaboo-character-inner"></div>
+      </div>
       <div class="peekaboo-speech"></div>
+      <div class="peekaboo-burst-layer" aria-hidden="true"></div>
     </div>
   `;
 
   const wrap = stage.querySelector('.stage-peekaboo');
   const charBox = stage.querySelector('.peekaboo-character-wrap');
+  const charInner = stage.querySelector('.peekaboo-character-inner');
   const speechBox = stage.querySelector('.peekaboo-speech');
+  const burstLayer = stage.querySelector('.peekaboo-burst-layer');
+
+  function syncVoiceClasses() {
+    wrap.classList.toggle('is-talking', isVoiceLocked && isOpen);
+    wrap.classList.toggle('is-waiting-voice', isVoiceLocked && !isOpen);
+    charBox.classList.toggle('is-talking', isVoiceLocked && isOpen);
+    charBox.classList.toggle('is-waiting-voice', isVoiceLocked && !isOpen);
+  }
 
   function render() {
     const animal = animals[animalIdx];
     wrap.style.backgroundColor = animal.bgColor;
-    charBox.innerHTML = isOpen ? animal.svgOpen : animal.svgClosed;
+    charInner.innerHTML = isOpen ? animal.svgOpen : animal.svgClosed;
     charBox.classList.toggle('is-open', isOpen);
     speechBox.textContent = isOpen ? animal.speechOpen : animal.speechWait;
+    syncVoiceClasses();
   }
   render();
 
-  const onTap = () => {
+  function spawnTapSparkle(clientX, clientY) {
+    const rect = wrap.getBoundingClientRect();
+    const x = typeof clientX === 'number' && clientX > 0 ? clientX - rect.left : rect.width / 2;
+    const y = typeof clientY === 'number' && clientY > 0 ? clientY - rect.top : rect.height * 0.45;
+    const icons = ['★', '♥', '✦', '♪'];
+    const colors = ['#FF758F', '#FFD166', '#74C0FC', '#69DB7C', '#B197FC'];
+    for (let i = 0; i < 6; i += 1) {
+      const el = document.createElement('span');
+      el.className = 'peekaboo-burst-star';
+      el.textContent = icons[i % icons.length];
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.style.color = colors[i % colors.length];
+      const angle = (Math.PI * 2 * i) / 6 + (Math.random() - 0.5) * 0.4;
+      const dist = 38 + Math.random() * 44;
+      el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+      el.style.setProperty('--ty', `${Math.sin(angle) * dist - 14}px`);
+      burstLayer.appendChild(el);
+      setTimeout(() => el.remove(), 650);
+    }
+  }
+
+  function triggerTapBoing(e) {
+    charInner.classList.remove('is-tap-boing');
+    void charInner.offsetWidth;
+    charInner.classList.add('is-tap-boing');
+    clearTimeout(boingTimer);
+    boingTimer = setTimeout(() => charInner.classList.remove('is-tap-boing'), 380);
+    spawnTapSparkle(e?.clientX, e?.clientY);
+  }
+
+  const onTap = async (e) => {
     AudioEngine.unlock();
+    if (isVoiceLocked) {
+      triggerTapBoing(e);
+      return;
+    }
+
     const now = performance.now();
     if (now < lockedUntil) return;
     lockedUntil = now + 380;
+
+    isVoiceLocked = true;
+    let played = false;
 
     if (!isOpen) {
       isOpen = true;
       render();
       AudioEngine.playPeekabooPop();
-      AudioEngine.playVoice(animals[animalIdx].audioPath, animals[animalIdx].voiceOpen, {
+      played = await AudioEngine.playVoice(animals[animalIdx].audioPath, animals[animalIdx].voiceOpen, {
         pitch: 1.25,
         rate: 0.95,
         delayMs: 120,
@@ -1345,17 +1512,31 @@ function mountPeekabooGame(stage) {
       animalIdx = (animalIdx + 1) % animals.length;
       render();
       AudioEngine.playBell(523.25);
-      AudioEngine.playVoice(GAME_CONFIG.peekaboo.waitAudioPath, 'いないいない…', {
+      played = await AudioEngine.playVoice(GAME_CONFIG.peekaboo.waitAudioPath, 'いないいない…', {
         pitch: 1.15,
         rate: 0.9,
         delayMs: 80,
       });
     }
+
+    if (unmounted) return;
+    if (!played) {
+      clearTimeout(muteCooldownTimer);
+      await new Promise((r) => {
+        muteCooldownTimer = setTimeout(r, 420);
+      });
+      if (unmounted) return;
+    }
+    isVoiceLocked = false;
+    syncVoiceClasses();
   };
 
   wrap.addEventListener('pointerdown', onTap);
 
   return () => {
+    unmounted = true;
+    clearTimeout(boingTimer);
+    clearTimeout(muteCooldownTimer);
     wrap.removeEventListener('pointerdown', onTap);
     AudioEngine.stopSpeech();
   };
@@ -2318,13 +2499,18 @@ function mountEggHatchGame(stage) {
   let themeIdx = 0;
   let currentSurprise = surprises[0];
   let lastSurpriseId = null;
+  let isVoiceLocked = false;
+  let unmounted = false;
   let lockUntil = 0;
+  let boingTimer = 0;
+  let muteCooldownTimer = 0;
   const confetti = [];
   let confettiRaf = 0;
 
   stage.innerHTML = `
     <div class="stage-egg" id="egg-stage">
       <div class="egg-arena" id="egg-arena">
+        <div class="egg-sunburst" aria-hidden="true"></div>
         <div class="egg-svg-wrap" id="egg-svg-wrap"></div>
       </div>
       <div class="egg-caption" id="egg-caption">タマゴを タップしてね！</div>
@@ -2346,11 +2532,9 @@ function mountEggHatchGame(stage) {
   resizeConfetti();
   window.addEventListener('resize', resizeConfetti);
 
-  function spawnConfetti() {
+  function spawnConfetti(cx = window.innerWidth / 2, cy = window.innerHeight * 0.45, count = 42) {
     const colors = ['#FF6B6B', '#FFD166', '#6BCB9B', '#4DABF7', '#B197FC', '#FF9AA2'];
-    const cx = window.innerWidth / 2;
-    const cy = window.innerHeight * 0.45;
-    for (let i = 0; i < 42; i += 1) {
+    for (let i = 0; i < count; i += 1) {
       const a = Math.random() * Math.PI * 2;
       const sp = 3 + Math.random() * 8;
       confetti.push({
@@ -2428,8 +2612,12 @@ function mountEggHatchGame(stage) {
     return chosen;
   }
 
+  function syncVoiceClasses() {
+    arena.classList.toggle('is-talking', isVoiceLocked && taps === 3);
+  }
+
   function render() {
-    arena.classList.remove('is-wobble', 'is-hatch');
+    arena.classList.remove('is-wobble', 'is-hatch', 'is-talking');
     void arena.offsetWidth;
 
     if (taps < 3) {
@@ -2447,12 +2635,29 @@ function mountEggHatchGame(stage) {
       svgWrap.innerHTML = currentSurprise.svg;
       caption.textContent = `パカッ！ ${currentSurprise.label}！`;
       arena.classList.add('is-hatch');
+      syncVoiceClasses();
     }
   }
   render();
 
-  const onTap = () => {
+  function triggerTapBoing(e) {
+    svgWrap.classList.remove('is-tap-boing');
+    void svgWrap.offsetWidth;
+    svgWrap.classList.add('is-tap-boing');
+    clearTimeout(boingTimer);
+    boingTimer = setTimeout(() => svgWrap.classList.remove('is-tap-boing'), 380);
+    const cx = typeof e?.clientX === 'number' && e.clientX > 0 ? e.clientX : window.innerWidth / 2;
+    const cy = typeof e?.clientY === 'number' && e.clientY > 0 ? e.clientY : window.innerHeight * 0.45;
+    spawnConfetti(cx, cy, 16);
+  }
+
+  const onTap = async (e) => {
     AudioEngine.unlock();
+    if (isVoiceLocked) {
+      triggerTapBoing(e);
+      return;
+    }
+
     const now = performance.now();
     if (now < lockUntil) return;
     lockUntil = now + 260;
@@ -2463,15 +2668,26 @@ function mountEggHatchGame(stage) {
       AudioEngine.playEggCrack(taps);
     } else if (taps === 2) {
       taps = 3;
+      isVoiceLocked = true;
       currentSurprise = pickRandomSurprise();
       render();
       spawnConfetti();
       AudioEngine.playEggHatch();
-      AudioEngine.playVoice(currentSurprise.audioPath, currentSurprise.speech, {
+      const played = await AudioEngine.playVoice(currentSurprise.audioPath, currentSurprise.speech, {
         pitch: 1.22,
         rate: 0.96,
         delayMs: 220,
       });
+      if (unmounted) return;
+      if (!played) {
+        clearTimeout(muteCooldownTimer);
+        await new Promise((r) => {
+          muteCooldownTimer = setTimeout(r, 550);
+        });
+        if (unmounted) return;
+      }
+      isVoiceLocked = false;
+      syncVoiceClasses();
     } else {
       taps = 0;
       themeIdx = (themeIdx + 1) % themes.length;
@@ -2483,6 +2699,9 @@ function mountEggHatchGame(stage) {
   eggStage.addEventListener('pointerdown', onTap);
 
   return () => {
+    unmounted = true;
+    clearTimeout(boingTimer);
+    clearTimeout(muteCooldownTimer);
     cancelAnimationFrame(confettiRaf);
     window.removeEventListener('resize', resizeConfetti);
     eggStage.removeEventListener('pointerdown', onTap);

@@ -12,5 +12,6 @@ Thumbs.db
 .vscode/
 .idea/
 .playwright-cli/
+bun.lock
 .aistudio/
 .aistudio

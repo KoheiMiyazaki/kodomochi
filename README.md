@@ -1,33 +1,52 @@
 # こどもっち｜0〜1歳向け知育ミニゲーム集 PWA
 
-0〜1歳の赤ちゃんが直感的にタッチ・スワイプして遊べる9つの知育ミニゲーム集PWAです。  
-GitHubリポジトリのルート直下にそのまま配置して、GitHub Pages で公開できます。
+0〜1歳の赤ちゃんが直感的にタッチ・スワイプして遊べる9つの知育ミニゲーム集 PWA です。  
+ビルド不要の静的ファイル構成になっており、GitHub リポジトリのルート直下へそのままアップロードして GitHub Pages で公開できます。
+
+## 収録ミニゲーム（全9種・0〜1歳向け）
+
+1. **どこでもシャボン玉＆音遊び** — マルチタッチ対応・シャボン玉とドレミのベル音
+2. **いないいないばあ！** — 保育士風の自然な音声＋再生中のタップ保護＆ダンス・キラキラ反応
+3. **おととひかりの万華鏡** — 指の動きに合わせた波紋・光の粒・オルゴール和音
+4. **おふろでアヒルちゃんプカプカ** — 水しぶき・波紋・ぷかぷか揺れるアヒル
+5. **コロコロ転がるボールの坂道** — スロープを転がるカラフルなボールと音遊び
+6. **ぴょんぴょん音階トランポリン** — 8匹の動物が跳ねて奏でる木琴・ハープ音階
+7. **タマゴがパカッ！なにがでるかな？** — 3回タップで10種類が飛び出す・音声再生中のリアクション対応
+8. **おやすみ電気スイッチ** — 昼・夜（各4パターン）のコントラスト＆音声切り替え
+9. **お空に打ち上げ花火** — 星やハートのカラフルな打ち上げ花火
+
+### 主な機能
+- **れんぞくプレイモード**: ランダムに選んだ5つのゲームを2分ずつ自動で切り替え、最後に「あそんでくれてありがとう！」のお祝い画面を表示します。
+- **乳幼児向けの誤操作防止**: 左上のホームボタン（および終了画面のホームボタン）は2秒間の長押しで反応します。
+- **オフライン・PWA対応**: 17本の軽量 MP3 音声を含め Service Worker でオフラインキャッシュされ、ホーム画面へ追加できます。
+- **音量・プレイ記録の保存**: ミュート設定と各ゲームのプレイ回数を `localStorage` に保存します。
 
 ## ファイル構成
 
 ```text
 .
-├── index.html                  # アプリ本体HTML
-├── style.css                   # スタイルシート（リセットCSS・モバイル最適化）
-├── app.js                      # 可変データ定義（GAME_CONFIG）とゲームロジック
-├── manifest.json               # PWAマニフェスト
-├── sw.js                       # Service Worker（オフライン対応・自動クリーン更新）
-├── icon.svg                    # アプリアイコン
-├── icon-maskable.svg           # マスカブルアイコン
-├── audio/                      # 音声ファイル（軽量MP3 × 17本）
+├── index.html                   # アプリ本体 HTML
+├── style.css                    # スタイルシート（リセット CSS・モバイル最適化）
+├── app.js                       # 可変データ定義（GAME_CONFIG）とゲームロジック
+├── manifest.json                # PWA マニフェスト
+├── sw.js                        # Service Worker（オフライン対応・自動クリーン更新）
+├── icon.svg                     # アプリアイコン
+├── icon-maskable.svg            # マスカブルアイコン
+├── audio/                       # 軽量 MP3 音声ファイル（全17本・音量正規化済み）
 ├── .github/workflows/deploy.yml # GitHub Pages 自動デプロイ設定
-└── .gitignore                  # Git除外設定（node_modules, dist, .aistudio 等）
+└── .gitignore                   # Git 除外設定（node_modules, dist, .aistudio 等）
 ```
 
-> **開発・プレビュー用ファイルについて**  
-> `package.json`, `vite.config.ts`, `tsconfig.json`, `metadata.json`, `.env.example` はビルド確認および開発プレビュー環境用の構成ファイルです。静的ファイル一式（`index.html`, `style.css`, `app.js`, `manifest.json`, `sw.js`, `icon*.svg`, `audio/`）はビルド不要でそのまま動作します。
+> **開発・ビルド確認用ファイルについて**  
+> `package.json`, `vite.config.ts`, `tsconfig.json`, `metadata.json`, `.env.example` は開発プレビューおよびビルド検証用です。GitHub Pages での公開時は静的ファイル一式（`index.html`, `style.css`, `app.js`, `manifest.json`, `sw.js`, `icon*.svg`, `audio/`）がそのまま配信されます。
 
-## GitHub Pages へのデプロイ手順
+## GitHub へのアップロードと GitHub Pages 公開手順
 
-1. リポジトリの `main`（または `master`）ブランチへプッシュします。
-2. `.github/workflows/deploy.yml` が自動実行され、GitHub Pages へデプロイされます。
-   - 初回のみ、GitHubリポジトリの **Settings → Pages → Build and deployment → Source** が **GitHub Actions** になっているか確認してください（ワークフロー内の `enablement: true` により自動有効化も試みます）。
+1. ダウンロードしたファイル一式を GitHub リポジトリのルート直下に配置し、`main`（または `master`）ブランチへプッシュします。
+   - `.aistudio/`、`node_modules/`、`dist/` は `.gitignore` で自動的に除外されます（ZIP から手動アップロードする場合も `.aistudio/` や `node_modules/`、`dist/` は含めないでください）。
+2. プッシュすると `.github/workflows/deploy.yml` が自動実行され、GitHub Pages へデプロイされます。
+   - 初回デプロイ前に、GitHub リポジトリの **Settings → Pages → Build and deployment → Source** が **GitHub Actions** になっていることを確認してください。
 
 ## カスタマイズ方法
 
-`app.js` 先頭の `AGE_GROUPS` / `GAME_CONFIG` / `MINI_GAMES_DATA` 内の `/* TODO: 画像・音声差し替え用パス */` 箇所を書き換えることで、イラスト（SVG/画像）や音声ファイルを簡単に差し替えられます。
+`app.js` 先頭の `AGE_GROUPS` / `GAME_CONFIG` / `MINI_GAMES_DATA` 内にある `/* TODO: 画像・音声差し替え用パス */` 箇所を書き換えることで、イラストや音声ファイルを差し替えられます。音声やアセットを変更・追加した場合は `sw.js` の `CACHE_VERSION` と `CORE_ASSETS` もあわせて更新してください。
